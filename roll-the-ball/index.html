@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roll the Ball</title>
+
+  <!--
+    LIBRARY: Three.js
+    VERSION: 0.187.0 (r187 - pinned, latest release published October 30, 2026)
+    SOURCE:  https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js (jsDelivr CDN)
+    REPO:    https://github.com/mrdoob/three.js
+    PURPOSE: Core 3D rendering engine (WebGLRenderer, scene, camera, lighting,
+             geometries, materials, and animation loop).
+  -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+    }
+
+    #hud {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #0f172a;
+      padding: 10px 22px;
+      border-radius: 999px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+      font-size: 15px;
+      font-weight: 600;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    #score {
+      color: #b45309;
+      font-size: 17px;
+    }
+
+    #win-banner {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 20;
+    }
+
+    #win-banner.visible {
+      display: flex;
+    }
+
+    .win-card {
+      background: #ffffff;
+      color: #0f172a;
+      padding: 32px 40px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .win-card h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+    }
+
+    .win-card p {
+      margin: 0 0 22px;
+      color: #475569;
+      font-size: 16px;
+    }
+
+    #play-again {
+      background: #e83f6f;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 28px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    #play-again:hover {
+      background: #c8205c;
+    }
+
+    #hint {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255, 255, 255, 0.88);
+      background: rgba(15, 23, 42, 0.55);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      z-index: 10;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="hud">
+    <span>Roll the Ball</span>
+    <span id="score">Coins: 0 / 3</span>
+  </div>
+
+  <div id="hint">Use Arrow Keys (or WASD) to roll the ball</div>
+
+  <div id="win-banner">
+    <div class="win-card">
+      <h1>You Win!</h1>
+      <p>You collected all 3 spinning coins.</p>
+      <button id="play-again" type="button">Play Again</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    // --- Web Audio API Coin Chime ---
+    let audioCtx = null;
+
+    function unlockAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playCoinSound() {
+      unlockAudio();
+      const now = audioCtx.currentTime;
+
+      // Two-note classic coin clink (B5 -> E6)
+      const notes = [
+        { freq: 987.77, start: 0, duration: 0.08 },
+        { freq: 1318.51, start: 0.075, duration: 0.32 }
+      ];
+
+      notes.forEach(({ freq, start, duration }) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(freq, now + start);
+
+        gain.gain.setValueAtTime(0.001, now + start);
+        gain.gain.exponentialRampToValueAtTime(0.12, now + start + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + start + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now + start);
+        osc.stop(now + start + duration);
+      });
+    }
+
+    // 1. Scene, Camera, Renderer
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#dbeafe');
+    scene.fog = new THREE.Fog('#dbeafe', 22, 48);
+
+    const camera = new THREE.PerspectiveCamera(
+      50,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      100
+    );
+    camera.position.set(0, 10, 13);
+    camera.lookAt(0, 0, 0);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
+    document.body.appendChild(renderer.domElement);
+
+    // 2. Lighting
+    const ambientLight = new THREE.AmbientLight('#ffffff', 0.65);
+    scene.add(ambientLight);
+
+    const sunLight = new THREE.DirectionalLight('#fff8e7', 1.15);
+    sunLight.position.set(8, 16, 10);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 1024;
+    sunLight.shadow.mapSize.height = 1024;
+    sunLight.shadow.camera.near = 2;
+    sunLight.shadow.camera.far = 40;
+    const d = 12;
+    sunLight.shadow.camera.left = -d;
+    sunLight.shadow.camera.right = d;
+    sunLight.shadow.camera.top = d;
+    sunLight.shadow.camera.bottom = -d;
+    scene.add(sunLight);
+
+    // 3. Floor & Arena Walls
+    const arenaSize = 14;
+    const halfArena = arenaSize / 2;
+
+    const floorGeo = new THREE.BoxGeometry(arenaSize, 0.6, arenaSize);
+    const floorMat = new THREE.MeshStandardMaterial({
+      color: '#4f772d',
+      roughness: 0.85
+    });
+    const floor = new THREE.Mesh(floorGeo, floorMat);
+    floor.position.y = -0.3;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const grid = new THREE.GridHelper(arenaSize, 14, '#3b5a22', '#5f8a39');
+    grid.position.y = 0.01;
+    scene.add(grid);
+
+    const wallMat = new THREE.MeshStandardMaterial({ color: '#8d6e63', roughness: 0.7 });
+    const wallHeight = 0.75;
+    const wallThickness = 0.4;
+
+    function addWall(w, h, d, x, y, z) {
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
+      wall.position.set(x, y, z);
+      wall.castShadow = true;
+      wall.receiveShadow = true;
+      scene.add(wall);
+    }
+
+    addWall(arenaSize + wallThickness, wallHeight, wallThickness, 0, wallHeight / 2, -halfArena);
+    addWall(arenaSize + wallThickness, wallHeight, wallThickness, 0, wallHeight / 2, halfArena);
+    addWall(wallThickness, wallHeight, arenaSize + wallThickness, -halfArena, wallHeight / 2, 0);
+    addWall(wallThickness, wallHeight, arenaSize + wallThickness, halfArena, wallHeight / 2, 0);
+
+    // 4. Player Ball
+    const ballRadius = 0.55;
+    const ballGeo = new THREE.SphereGeometry(ballRadius, 32, 32);
+    const ballMat = new THREE.MeshStandardMaterial({
+      color: '#e83f6f',
+      roughness: 0.25,
+      metalness: 0.1
+    });
+    const ball = new THREE.Mesh(ballGeo, ballMat);
+    ball.position.set(0, ballRadius, 4);
+    ball.castShadow = true;
+    scene.add(ball);
+
+    // 5. Three Mario-Style Spinning Coins
+    const goldMat = new THREE.MeshStandardMaterial({
+      color: '#ffd60a',
+      metalness: 0.65,
+      roughness: 0.22,
+      emissive: '#b45309',
+      emissiveIntensity: 0.2
+    });
+
+    const rimMat = new THREE.MeshStandardMaterial({
+      color: '#ffe66d',
+      metalness: 0.75,
+      roughness: 0.18,
+      emissive: '#d97706',
+      emissiveIntensity: 0.15
+    });
+
+    const slotMat = new THREE.MeshStandardMaterial({
+      color: '#d97706',
+      metalness: 0.5,
+      roughness: 0.35
+    });
+
+    function createMarioCoin() {
+      const coinGroup = new THREE.Group();
+
+      // Main oval coin body
+      const discGeo = new THREE.CylinderGeometry(0.55, 0.55, 0.16, 32);
+      const disc = new THREE.Mesh(discGeo, goldMat);
+      disc.rotation.x = Math.PI / 2;
+      disc.scale.set(0.84, 1, 1.08);
+      disc.castShadow = true;
+      coinGroup.add(disc);
+
+      // Raised outer oval rim on both sides
+      const rimGeo = new THREE.TorusGeometry(0.51, 0.06, 12, 32);
+      const rim = new THREE.Mesh(rimGeo, rimMat);
+      rim.scale.set(0.84, 1.08, 1);
+      rim.castShadow = true;
+      coinGroup.add(rim);
+
+      // Iconic vertical slot on the front and back
+      const slotGeo = new THREE.BoxGeometry(0.14, 0.48, 0.19);
+      const slot = new THREE.Mesh(slotGeo, slotMat);
+      coinGroup.add(slot);
+
+      return coinGroup;
+    }
+
+    const coinPositions = [
+      { x: -4, z: -2.5 },
+      { x: 0, z: -4.2 },
+      { x: 4.2, z: -1.8 }
+    ];
+
+    const coins = coinPositions.map((pos, index) => {
+      const coin = createMarioCoin();
+      coin.position.set(pos.x, 0.92, pos.z);
+      coin.userData = { collected: false, offset: index * 1.4 };
+      scene.add(coin);
+      return coin;
+    });
+
+    // 6. Controls & Game State
+    const keys = {
+      ArrowUp: false,
+      ArrowDown: false,
+      ArrowLeft: false,
+      ArrowRight: false,
+      KeyW: false,
+      KeyS: false,
+      KeyA: false,
+      KeyD: false
+    };
+
+    window.addEventListener('keydown', (e) => {
+      unlockAudio();
+      if (e.code in keys) {
+        keys[e.code] = true;
+        e.preventDefault();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code in keys) {
+        keys[e.code] = false;
+      }
+    });
+
+    const scoreEl = document.getElementById('score');
+    const winBanner = document.getElementById('win-banner');
+    const playAgainBtn = document.getElementById('play-again');
+
+    let score = 0;
+    const speed = 7.5;
+    const boundary = halfArena - wallThickness / 2 - ballRadius;
+
+    function resetGame() {
+      unlockAudio();
+      score = 0;
+      scoreEl.textContent = 'Coins: 0 / 3';
+      winBanner.classList.remove('visible');
+      ball.position.set(0, ballRadius, 4);
+      ball.rotation.set(0, 0, 0);
+      coins.forEach((coin) => {
+        coin.visible = true;
+        coin.userData.collected = false;
+      });
+    }
+
+    playAgainBtn.addEventListener('click', resetGame);
+
+    // 7. Resize Handling
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // 8. Animation Loop
+    let lastTime = performance.now();
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      let moveX = 0;
+      let moveZ = 0;
+
+      if (keys.ArrowLeft || keys.KeyA) moveX -= 1;
+      if (keys.ArrowRight || keys.KeyD) moveX += 1;
+      if (keys.ArrowUp || keys.KeyW) moveZ -= 1;
+      if (keys.ArrowDown || keys.KeyS) moveZ += 1;
+
+      if (moveX !== 0 || moveZ !== 0) {
+        const len = Math.hypot(moveX, moveZ);
+        moveX /= len;
+        moveZ /= len;
+
+        const dx = moveX * speed * dt;
+        const dz = moveZ * speed * dt;
+
+        ball.position.x = Math.max(-boundary, Math.min(boundary, ball.position.x + dx));
+        ball.position.z = Math.max(-boundary, Math.min(boundary, ball.position.z + dz));
+
+        ball.rotation.z -= dx / ballRadius;
+        ball.rotation.x += dz / ballRadius;
+      }
+
+      // Spin coins and check collision with ball
+      const elapsed = now * 0.001;
+      coins.forEach((coin) => {
+        if (coin.userData.collected) return;
+
+        coin.rotation.y += 2.6 * dt;
+        coin.position.y = 0.92 + Math.sin(elapsed * 2.5 + coin.userData.offset) * 0.12;
+
+        const dist = Math.hypot(
+          ball.position.x - coin.position.x,
+          ball.position.z - coin.position.z
+        );
+
+        if (dist < ballRadius + 0.6) {
+          coin.userData.collected = true;
+          coin.visible = false;
+          playCoinSound();
+          score += 1;
+          scoreEl.textContent = `Coins: ${score} / 3`;
+
+          if (score === coins.length) {
+            winBanner.classList.add('visible');
+          }
+        }
+      });
+
+      // Gently follow the ball with the camera
+      const targetCamX = ball.position.x * 0.45;
+      const targetCamZ = ball.position.z * 0.45 + 11.5;
+      camera.position.x += (targetCamX - camera.position.x) * 4 * dt;
+      camera.position.z += (targetCamZ - camera.position.z) * 4 * dt;
+      camera.lookAt(ball.position.x * 0.35, 0, ball.position.z * 0.35);
+
+      renderer.render(scene, camera);
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
