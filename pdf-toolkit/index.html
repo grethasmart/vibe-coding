@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF Toolkit</title>
+
+  <!--
+    LIBRARY: pdf-lib
+    VERSION: 1.17.1 (pinned, latest stable release on npm/jsDelivr)
+    SOURCE:  https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js (jsDelivr CDN)
+    REPO:    https://github.com/Hopding/pdf-lib
+    PURPOSE: Reads, merges, and stamps text watermarks onto PDF files entirely in the
+             browser so your documents never leave your computer.
+  -->
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --navy: #021f59;
+      --navy-light: #0b2d75;
+      --aqua: #05f2f2;
+      --mint: #05f2c7;
+      --rose: #e83f6f;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #162238;
+      --muted: #5c6b82;
+      --border: #d8e1ee;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 28px 18px 48px;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(5, 242, 199, 0.2);
+      color: #066353;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      letter-spacing: 0.02em;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      font-size: clamp(1.8rem, 4vw, 2.3rem);
+      color: var(--navy);
+    }
+
+    header p {
+      margin: 8px auto 0;
+      max-width: 560px;
+      color: var(--muted);
+      font-size: 0.96rem;
+      line-height: 1.5;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 24px rgba(2, 31, 89, 0.05);
+    }
+
+    .drop-zone {
+      border: 2px dashed #93abc9;
+      border-radius: 14px;
+      padding: 30px 18px;
+      text-align: center;
+      background: #f9fbff;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .drop-zone.dragover {
+      border-color: var(--rose);
+      background: #fff5f8;
+    }
+
+    .drop-zone strong {
+      display: block;
+      font-size: 1rem;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+
+    .drop-zone span {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    #file-input {
+      display: none;
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .file-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fbfdff;
+    }
+
+    .file-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .file-name {
+      font-weight: 600;
+      font-size: 0.92rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .file-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--navy);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      background: #edf2fa;
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .icon-btn.remove {
+      color: var(--rose);
+      border-color: #f3c4d1;
+    }
+
+    .empty-msg {
+      color: var(--muted);
+      font-size: 0.88rem;
+      text-align: center;
+      padding: 14px 0 4px;
+    }
+
+    .stamp-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .stamp-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    select,
+    input[type="range"] {
+      width: 100%;
+    }
+
+    input[type="text"],
+    select {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    .stamp-extra {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    #merge-btn {
+      background: var(--navy);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 26px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    #merge-btn:hover:not(:disabled) {
+      background: var(--navy-light);
+    }
+
+    #merge-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    #clear-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    #status {
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-top: 12px;
+      min-height: 1.2em;
+      color: #066353;
+    }
+
+    #status.error {
+      color: #b91c1c;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">Private &bull; Runs Locally in Your Browser</div>
+      <h1>PDF Toolkit</h1>
+      <p>Put PDFs in order, merge them into one file, and stamp text on every page. Your files never leave your computer.</p>
+    </header>
+
+    <div class="card">
+      <div class="drop-zone" id="drop-zone">
+        <strong>Drop PDF files here or click to choose</strong>
+        <span>Add 2 or more PDFs to merge them together</span>
+        <input type="file" id="file-input" accept="application/pdf" multiple>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">
+        <span>Files to Merge</span>
+        <span id="file-count" style="font-weight:500; color:#5c6b82;">0 files</span>
+      </h2>
+      <ul class="file-list" id="file-list"></ul>
+      <div class="empty-msg" id="empty-msg">No PDFs added yet.</div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title"><span>Stamp Every Page (Optional)</span></h2>
+      <div class="stamp-grid">
+        <div>
+          <label for="stamp-text">Stamp Text</label>
+          <input type="text" id="stamp-text" placeholder="e.g. DRAFT, COPY, or your name" value="DRAFT">
+        </div>
+        <div>
+          <label for="stamp-position">Position</label>
+          <select id="stamp-position">
+            <option value="center">Diagonal Center</option>
+            <option value="top-right">Top Right</option>
+            <option value="bottom-center">Bottom Center</option>
+          </select>
+        </div>
+        <div>
+          <label for="stamp-color">Color</label>
+          <select id="stamp-color">
+            <option value="rose">Rose Red</option>
+            <option value="navy">Deep Navy</option>
+            <option value="gray">Slate Gray</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="stamp-extra">
+        <div>
+          <label for="stamp-size">Text Size: <span id="size-val">44</span> pt</label>
+          <input type="range" id="stamp-size" min="14" max="80" value="44">
+        </div>
+        <div>
+          <label for="stamp-opacity">Opacity: <span id="opacity-val">30</span>%</label>
+          <input type="range" id="stamp-opacity" min="10" max="90" value="30">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="actions">
+        <button id="clear-btn" type="button">Clear All</button>
+        <button id="merge-btn" type="button" disabled>Merge &amp; Download PDF</button>
+      </div>
+      <div id="status" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <script>
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('file-input');
+    const fileListEl = document.getElementById('file-list');
+    const emptyMsg = document.getElementById('empty-msg');
+    const fileCountEl = document.getElementById('file-count');
+    const mergeBtn = document.getElementById('merge-btn');
+    const clearBtn = document.getElementById('clear-btn');
+    const statusEl = document.getElementById('status');
+
+    const stampTextInput = document.getElementById('stamp-text');
+    const stampPosSelect = document.getElementById('stamp-position');
+    const stampColorSelect = document.getElementById('stamp-color');
+    const stampSizeInput = document.getElementById('stamp-size');
+    const stampOpacityInput = document.getElementById('stamp-opacity');
+    const sizeValEl = document.getElementById('size-val');
+    const opacityValEl = document.getElementById('opacity-val');
+
+    let selectedFiles = [];
+
+    stampSizeInput.addEventListener('input', () => {
+      sizeValEl.textContent = stampSizeInput.value;
+    });
+
+    stampOpacityInput.addEventListener('input', () => {
+      opacityValEl.textContent = stampOpacityInput.value;
+    });
+
+    dropZone.addEventListener('click', () => fileInput.click());
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('dragover');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      addFiles(e.dataTransfer.files);
+    });
+
+    fileInput.addEventListener('change', () => {
+      addFiles(fileInput.files);
+      fileInput.value = '';
+    });
+
+    function addFiles(fileList) {
+      const pdfs = Array.from(fileList).filter(
+        (f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')
+      );
+      if (pdfs.length === 0) {
+        setStatus('Please choose valid PDF files.', true);
+        return;
+      }
+      selectedFiles.push(...pdfs);
+      setStatus('');
+      renderList();
+    }
+
+    function formatSize(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function renderList() {
+      fileListEl.innerHTML = '';
+      emptyMsg.style.display = selectedFiles.length === 0 ? 'block' : 'none';
+      fileCountEl.textContent = `${selectedFiles.length} ${selectedFiles.length === 1 ? 'file' : 'files'}`;
+      mergeBtn.disabled = selectedFiles.length < 2;
+
+      selectedFiles.forEach((file, index) => {
+        const li = document.createElement('li');
+        li.className = 'file-item';
+
+        const info = document.createElement('div');
+        info.className = 'file-info';
+        info.innerHTML = `
+          <div class="file-name">${index + 1}. ${file.name}</div>
+          <div class="file-meta">${formatSize(file.size)}</div>
+        `;
+
+        const actions = document.createElement('div');
+        actions.className = 'file-actions';
+
+        const upBtn = document.createElement('button');
+        upBtn.type = 'button';
+        upBtn.className = 'icon-btn';
+        upBtn.textContent = 'Up';
+        upBtn.disabled = index === 0;
+        upBtn.addEventListener('click', () => {
+          [selectedFiles[index - 1], selectedFiles[index]] = [selectedFiles[index], selectedFiles[index - 1]];
+          renderList();
+        });
+
+        const downBtn = document.createElement('button');
+        downBtn.type = 'button';
+        downBtn.className = 'icon-btn';
+        downBtn.textContent = 'Down';
+        downBtn.disabled = index === selectedFiles.length - 1;
+        downBtn.addEventListener('click', () => {
+          [selectedFiles[index + 1], selectedFiles[index]] = [selectedFiles[index], selectedFiles[index + 1]];
+          renderList();
+        });
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'icon-btn remove';
+        removeBtn.textContent = 'Remove';
+        removeBtn.addEventListener('click', () => {
+          selectedFiles.splice(index, 1);
+          renderList();
+        });
+
+        actions.appendChild(upBtn);
+        actions.appendChild(downBtn);
+        actions.appendChild(removeBtn);
+
+        li.appendChild(info);
+        li.appendChild(actions);
+        fileListEl.appendChild(li);
+      });
+    }
+
+    clearBtn.addEventListener('click', () => {
+      selectedFiles = [];
+      setStatus('');
+      renderList();
+    });
+
+    function setStatus(message, isError = false) {
+      statusEl.textContent = message;
+      statusEl.className = isError ? 'error' : '';
+    }
+
+    function getStampColor(rgb) {
+      const choice = stampColorSelect.value;
+      if (choice === 'navy') return rgb(2 / 255, 31 / 255, 89 / 255);
+      if (choice === 'gray') return rgb(0.35, 0.4, 0.48);
+      return rgb(232 / 255, 63 / 255, 111 / 255);
+    }
+
+    mergeBtn.addEventListener('click', async () => {
+      if (typeof window.PDFLib === 'undefined') {
+        setStatus('The pdf-lib library failed to load. Check your internet connection and reload.', true);
+        return;
+      }
+
+      if (selectedFiles.length < 2) {
+        setStatus('Add at least 2 PDF files to merge.', true);
+        return;
+      }
+
+      try {
+        mergeBtn.disabled = true;
+        setStatus('Merging PDFs locally...');
+
+        const { PDFDocument, StandardFonts, rgb, degrees } = window.PDFLib;
+        const mergedPdf = await PDFDocument.create();
+
+        for (const file of selectedFiles) {
+          const bytes = await file.arrayBuffer();
+          const pdf = await PDFDocument.load(bytes);
+          const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
+          copiedPages.forEach((page) => mergedPdf.addPage(page));
+        }
+
+        const stampText = stampTextInput.value.trim();
+        if (stampText.length > 0) {
+          const font = await mergedPdf.embedFont(StandardFonts.HelveticaBold);
+          const fontSize = Number(stampSizeInput.value);
+          const opacity = Number(stampOpacityInput.value) / 100;
+          const color = getStampColor(rgb);
+          const position = stampPosSelect.value;
+
+          mergedPdf.getPages().forEach((page) => {
+            const { width, height } = page.getSize();
+            const textWidth = font.widthOfTextAtSize(stampText, fontSize);
+
+            if (position === 'center') {
+              page.drawText(stampText, {
+                x: (width - textWidth * 0.72) / 2,
+                y: height / 2 - fontSize / 2,
+                size: fontSize,
+                font,
+                color,
+                opacity,
+                rotate: degrees(35)
+              });
+            } else if (position === 'top-right') {
+              page.drawText(stampText, {
+                x: Math.max(24, width - textWidth - 28),
+                y: height - fontSize - 24,
+                size: fontSize,
+                font,
+                color,
+                opacity
+              });
+            } else {
+              page.drawText(stampText, {
+                x: (width - textWidth) / 2,
+                y: 26,
+                size: fontSize,
+                font,
+                color,
+                opacity
+              });
+            }
+          });
+        }
+
+        const mergedBytes = await mergedPdf.save();
+        const blob = new Blob([mergedBytes], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'merged-document.pdf';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+
+        setStatus(`Done! Merged ${selectedFiles.length} PDFs (${mergedPdf.getPageCount()} pages total).`);
+      } catch (err) {
+        setStatus(`Could not merge PDFs: ${err.message}`, true);
+      } finally {
+        mergeBtn.disabled = selectedFiles.length < 2;
+      }
+    });
+  </script>
+</body>
+</html>
