@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Butterfly Meadow</title>
+
+  <!--
+    LIBRARY: A-Frame
+    VERSION: 1.8.0 (pinned, latest stable release as of June 23, 2026)
+    SOURCE:  https://aframe.io/releases/1.8.0/aframe.min.js (official A-Frame site)
+    REPO:    https://github.com/aframevr/aframe
+    PURPOSE: Renders the 3D scene, lighting, camera movement (arrow keys / drag),
+             and mobile gyro look controls without writing raw WebGL math.
+  -->
+  <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    #hud {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 252, 246, 0.88);
+      color: #243b2c;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+      z-index: 10;
+      pointer-events: none;
+      text-align: center;
+      max-width: 90vw;
+    }
+
+    #reset-btn {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: rgba(36, 59, 44, 0.88);
+      color: #fffcf6;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      z-index: 10;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    }
+
+    #reset-btn:hover {
+      background: #1b2f22;
+    }
+  </style>
+</head>
+<body>
+  <div id="hud">Walk with Arrow Keys (or WASD) and drag to look around. Get close to butterflies to watch them fly up!</div>
+  <button id="reset-btn" type="button">Reset Butterflies</button>
+
+  <a-scene
+    background="color: #cfe9f7"
+    fog="type: exponential; color: #e8f3ef; density: 0.018"
+    renderer="antialias: true; colorManagement: true">
+
+    <!-- Sky & Sun -->
+    <a-sky color="#bfe3f7"></a-sky>
+    <a-sphere position="18 22 -42" radius="5" color="#fff3c4" material="shader: flat; fog: false"></a-sphere>
+
+    <!-- Soft Clouds -->
+    <a-entity id="clouds">
+      <a-entity position="-14 14 -28">
+        <a-sphere radius="2.4" color="#ffffff" material="shader: flat; opacity: 0.9" position="0 0 0"></a-sphere>
+        <a-sphere radius="1.8" color="#ffffff" material="shader: flat; opacity: 0.9" position="2 -0.3 0.2"></a-sphere>
+        <a-sphere radius="1.6" color="#ffffff" material="shader: flat; opacity: 0.9" position="-2 -0.4 -0.1"></a-sphere>
+      </a-entity>
+      <a-entity position="10 16 -34">
+        <a-sphere radius="2.8" color="#ffffff" material="shader: flat; opacity: 0.88" position="0 0 0"></a-sphere>
+        <a-sphere radius="2.0" color="#ffffff" material="shader: flat; opacity: 0.88" position="2.4 -0.4 0"></a-sphere>
+        <a-sphere radius="1.9" color="#ffffff" material="shader: flat; opacity: 0.88" position="-2.3 -0.5 0"></a-sphere>
+      </a-entity>
+      <a-entity position="-26 12 -14" rotation="0 60 0">
+        <a-sphere radius="2.1" color="#ffffff" material="shader: flat; opacity: 0.86" position="0 0 0"></a-sphere>
+        <a-sphere radius="1.5" color="#ffffff" material="shader: flat; opacity: 0.86" position="1.8 -0.3 0"></a-sphere>
+      </a-entity>
+    </a-entity>
+
+    <!-- Lighting -->
+    <a-entity light="type: ambient; color: #fff8ea; intensity: 0.75"></a-entity>
+    <a-entity light="type: directional; color: #fff1cf; intensity: 0.95" position="12 20 8"></a-entity>
+
+    <!-- Ground & Gentle Hills -->
+    <a-plane rotation="-90 0 0" width="140" height="140" color="#78b365"></a-plane>
+    <a-sphere position="-22 -5.5 -24" radius="9" scale="2.2 0.85 1.8" color="#68a156"></a-sphere>
+    <a-sphere position="24 -6 -28" radius="10" scale="2.4 0.8 1.9" color="#6ba658"></a-sphere>
+    <a-sphere position="0 -7 -44" radius="14" scale="2.8 0.75 1.6" color="#5e964d"></a-sphere>
+
+    <!-- Container for procedurally placed path, flowers, trees, and butterflies -->
+    <a-entity id="world-objects"></a-entity>
+    <a-entity id="butterflies"></a-entity>
+
+    <!-- Camera Rig (Arrow keys move, mouse drag or phone tilt looks around) -->
+    <a-entity id="rig" position="0 0 4">
+      <a-camera position="0 1.6 0" wasd-controls="acceleration: 28" look-controls></a-camera>
+    </a-entity>
+  </a-scene>
+
+  <script>
+    const worldObjects = document.getElementById('world-objects');
+    const butterflyContainer = document.getElementById('butterflies');
+    const rig = document.getElementById('rig');
+    const resetBtn = document.getElementById('reset-btn');
+
+    const flowerColors = ['#ff7aa2', '#ffbe55', '#b993ff', '#ff6f61', '#ffffff', '#ffd966'];
+    const butterflyPalettes = [
+      ['#ff9f1c', '#ffd166'],
+      ['#e83f6f', '#ff8fab'],
+      ['#38bdf8', '#a5f3fc'],
+      ['#c084fc', '#f0abfc'],
+      ['#fde047', '#fef08a']
+    ];
+
+    const butterflies = [];
+
+    // 1. Stepping-stone path leading into the meadow
+    for (let i = 0; i < 16; i++) {
+      const stone = document.createElement('a-cylinder');
+      const z = 3 - i * 1.9;
+      const x = Math.sin(i * 0.45) * 1.1;
+      stone.setAttribute('position', `${x} 0.02 ${z}`);
+      stone.setAttribute('radius', 0.42 + (i % 3) * 0.06);
+      stone.setAttribute('height', '0.06');
+      stone.setAttribute('color', i % 2 === 0 ? '#dcd4c6' : '#cfc5b4');
+      worldObjects.appendChild(stone);
+    }
+
+    // 2. Decorative trees framing the edges of the field
+    const treePositions = [
+      [-11, -6], [-14, -15], [-9, -22], [11, -8],
+      [15, -18], [9, -25], [-18, 2], [17, 1], [-4, -30], [5, -31]
+    ];
+    treePositions.forEach(([x, z], idx) => {
+      const tree = document.createElement('a-entity');
+      const scale = 0.85 + (idx % 3) * 0.2;
+      tree.setAttribute('position', `${x} 0 ${z}`);
+      tree.setAttribute('scale', `${scale} ${scale} ${scale}`);
+
+      const trunk = document.createElement('a-cylinder');
+      trunk.setAttribute('position', '0 1.3 0');
+      trunk.setAttribute('radius', '0.28');
+      trunk.setAttribute('height', '2.6');
+      trunk.setAttribute('color', '#7d5a44');
+
+      const foliage1 = document.createElement('a-dodecahedron');
+      foliage1.setAttribute('position', '0 3.2 0');
+      foliage1.setAttribute('radius', '1.6');
+      foliage1.setAttribute('color', idx % 2 === 0 ? '#4e8f48' : '#5a9e50');
+
+      const foliage2 = document.createElement('a-dodecahedron');
+      foliage2.setAttribute('position', '0.8 2.8 0.5');
+      foliage2.setAttribute('radius', '1.05');
+      foliage2.setAttribute('color', '#66ab59');
+
+      tree.appendChild(trunk);
+      tree.appendChild(foliage1);
+      tree.appendChild(foliage2);
+      worldObjects.appendChild(tree);
+    });
+
+    // 3. Field of wildflowers
+    function addFlower(x, z) {
+      const flower = document.createElement('a-entity');
+      const height = 0.45 + Math.random() * 0.45;
+      const petalColor = flowerColors[Math.floor(Math.random() * flowerColors.length)];
+
+      flower.setAttribute('position', `${x.toFixed(2)} 0 ${z.toFixed(2)}`);
+
+      const stem = document.createElement('a-cylinder');
+      stem.setAttribute('position', `0 ${height / 2} 0`);
+      stem.setAttribute('radius', '0.025');
+      stem.setAttribute('height', height.toFixed(2));
+      stem.setAttribute('color', '#3f7d3a');
+      flower.appendChild(stem);
+
+      const head = document.createElement('a-entity');
+      head.setAttribute('position', `0 ${height} 0`);
+      head.setAttribute('rotation', `${(Math.random() - 0.5) * 20} ${Math.random() * 360} 0`);
+
+      const center = document.createElement('a-sphere');
+      center.setAttribute('radius', '0.075');
+      center.setAttribute('color', '#f5b700');
+      head.appendChild(center);
+
+      const petalCount = 5;
+      for (let p = 0; p < petalCount; p++) {
+        const angle = (p / petalCount) * Math.PI * 2;
+        const petal = document.createElement('a-sphere');
+        petal.setAttribute('radius', '0.075');
+        petal.setAttribute('scale', '1.1 0.35 1.1');
+        petal.setAttribute('position', `${Math.cos(angle) * 0.11} 0 ${Math.sin(angle) * 0.11}`);
+        petal.setAttribute('color', petalColor);
+        head.appendChild(petal);
+      }
+
+      flower.appendChild(head);
+      worldObjects.appendChild(flower);
+    }
+
+    for (let i = 0; i < 150; i++) {
+      const x = (Math.random() - 0.5) * 34;
+      const z = 4 - Math.random() * 34;
+      // Keep the center stepping-stone path mostly clear
+      const pathCenterX = Math.sin(((3 - z) / 1.9) * 0.45) * 1.1;
+      if (Math.abs(x - pathCenterX) < 1.0 && z > -27) continue;
+      addFlower(x, z);
+    }
+
+    // 4. Create butterflies resting over the flowers
+    function createButterfly(x, z) {
+      const palette = butterflyPalettes[Math.floor(Math.random() * butterflyPalettes.length)];
+      const startY = 0.75 + Math.random() * 0.75;
+
+      const entity = document.createElement('a-entity');
+      entity.setAttribute('position', `${x.toFixed(2)} ${startY.toFixed(2)} ${z.toFixed(2)}`);
+      entity.setAttribute('rotation', `0 ${Math.random() * 360} 0`);
+
+      const body = document.createElement('a-cylinder');
+      body.setAttribute('radius', '0.018');
+      body.setAttribute('height', '0.22');
+      body.setAttribute('rotation', '90 0 0');
+      body.setAttribute('color', '#2c221e');
+      entity.appendChild(body);
+
+      const leftWingPivot = document.createElement('a-entity');
+      const leftWing = document.createElement('a-entity');
+      leftWing.setAttribute('geometry', 'primitive: plane; width: 0.22; height: 0.18');
+      leftWing.setAttribute('position', '-0.11 0 0');
+      leftWing.setAttribute('rotation', '-90 0 0');
+      leftWing.setAttribute('material', `color: ${palette[0]}; side: double`);
+      const leftSpot = document.createElement('a-circle');
+      leftSpot.setAttribute('radius', '0.045');
+      leftSpot.setAttribute('position', '-0.02 0.01 0.01');
+      leftSpot.setAttribute('material', `color: ${palette[1]}; side: double`);
+      leftWing.appendChild(leftSpot);
+      leftWingPivot.appendChild(leftWing);
+
+      const rightWingPivot = document.createElement('a-entity');
+      const rightWing = document.createElement('a-entity');
+      rightWing.setAttribute('geometry', 'primitive: plane; width: 0.22; height: 0.18');
+      rightWing.setAttribute('position', '0.11 0 0');
+      rightWing.setAttribute('rotation', '-90 0 0');
+      rightWing.setAttribute('material', `color: ${palette[0]}; side: double`);
+      const rightSpot = document.createElement('a-circle');
+      rightSpot.setAttribute('radius', '0.045');
+      rightSpot.setAttribute('position', '0.02 0.01 0.01');
+      rightSpot.setAttribute('material', `color: ${palette[1]}; side: double`);
+      rightWing.appendChild(rightSpot);
+      rightWingPivot.appendChild(rightWing);
+
+      entity.appendChild(leftWingPivot);
+      entity.appendChild(rightWingPivot);
+      butterflyContainer.appendChild(entity);
+
+      butterflies.push({
+        el: entity,
+        leftWing: leftWingPivot,
+        rightWing: rightWingPivot,
+        home: { x, y: startY, z },
+        pos: { x, y: startY, z },
+        flying: false,
+        phase: Math.random() * Math.PI * 2,
+        speed: 1.6 + Math.random() * 1.4,
+        driftX: (Math.random() - 0.5) * 2.2,
+        driftZ: (Math.random() - 0.5) * 2.2
+      });
+    }
+
+    for (let i = 0; i < 36; i++) {
+      const x = (Math.random() - 0.5) * 20;
+      const z = 1 - Math.random() * 24;
+      createButterfly(x, z);
+    }
+
+    // Reset button brings butterflies back down to the flowers
+    resetBtn.addEventListener('click', () => {
+      butterflies.forEach((b) => {
+        b.flying = false;
+        b.pos.x = b.home.x;
+        b.pos.y = b.home.y;
+        b.pos.z = b.home.z;
+        b.el.setAttribute('position', `${b.pos.x} ${b.pos.y} ${b.pos.z}`);
+      });
+    });
+
+    // Animation loop: gentle hover until player gets close, then fly upward
+    let lastTime = performance.now();
+    function animate(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      const camPos = rig.object3D.position;
+      const cameraChild = rig.querySelector('a-camera');
+      const playerX = camPos.x + (cameraChild ? cameraChild.object3D.position.x : 0);
+      const playerZ = camPos.z + (cameraChild ? cameraChild.object3D.position.z : 0);
+
+      butterflies.forEach((b) => {
+        const dx = b.pos.x - playerX;
+        const dz = b.pos.z - playerZ;
+        const dist = Math.hypot(dx, dz);
+
+        if (!b.flying && dist < 5.5) {
+          b.flying = true;
+        }
+
+        const flapRate = b.flying ? 20 : 5;
+        b.phase += dt * flapRate;
+        const wingAngle = Math.sin(b.phase) * (b.flying ? 58 : 28);
+        b.leftWing.setAttribute('rotation', `0 0 ${-wingAngle}`);
+        b.rightWing.setAttribute('rotation', `0 0 ${wingAngle}`);
+
+        if (b.flying) {
+          b.pos.y += b.speed * dt;
+          b.pos.x += (b.driftX + Math.sin(b.phase * 0.25) * 1.1) * dt;
+          b.pos.z += (b.driftZ + Math.cos(b.phase * 0.25) * 1.1) * dt;
+
+          // Keep flying gently up until high overhead, then circle
+          if (b.pos.y > 14) {
+            b.pos.y = 14 + Math.sin(b.phase * 0.1) * 0.5;
+          }
+          b.el.setAttribute('position', `${b.pos.x} ${b.pos.y} ${b.pos.z}`);
+          b.el.setAttribute('rotation', `12 ${(b.phase * 8) % 360} 0`);
+        } else {
+          const bob = b.home.y + Math.sin(b.phase * 0.3) * 0.08;
+          b.el.setAttribute('position', `${b.pos.x} ${bob} ${b.pos.z}`);
+        }
+      });
+
+      requestAnimationFrame(animate);
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
