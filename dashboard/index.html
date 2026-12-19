@@ -100,6 +100,56 @@
       box-shadow: 0 12px 32px rgba(1, 20, 58, 0.35);
     }
 
+    /* New search-style file upload bar */
+    .upload-bar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .upload-bar-input {
+      flex: 1;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: var(--text);
+      background: #f9fbff;
+      cursor: pointer;
+    }
+
+    .upload-bar-input:focus {
+      outline: 2px solid var(--navy-soft);
+      border-color: var(--navy-soft);
+    }
+
+    .upload-bar-btn {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 12px;
+      background: var(--navy);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+
+    .upload-bar-btn:hover {
+      background: var(--navy-soft);
+    }
+
+    @media (max-width: 560px) {
+      .upload-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+
     .drop-zone {
       border: 2px dashed #92aac9;
       border-radius: 14px;
@@ -266,6 +316,17 @@
     </header>
 
     <div class="card">
+      <div class="upload-bar">
+        <input
+          type="text"
+          id="file-path-display"
+          class="upload-bar-input"
+          placeholder="Choose a spreadsheet from your computer (.csv, .xlsx, .xls)..."
+          readonly
+        >
+        <button type="button" id="browse-btn" class="upload-bar-btn">Browse Computer</button>
+      </div>
+
       <div class="drop-zone" id="drop-zone">
         <strong>Drop a .csv, .xlsx, or .xls file here (or click to browse)</strong>
         <span>Works with budgets, sales logs, attendance sheets, or any table</span>
@@ -340,6 +401,8 @@
   <script>
     const dropZone = document.getElementById('drop-zone');
     const fileInput = document.getElementById('file-input');
+    const filePathDisplay = document.getElementById('file-path-display');
+    const browseBtn = document.getElementById('browse-btn');
     const statusEl = document.getElementById('status');
     const dashboardArea = document.getElementById('dashboard-area');
     const sheetSelect = document.getElementById('sheet-select');
@@ -370,7 +433,10 @@
       '#14b8a6', '#f97316'
     ];
 
+    // All three triggers open the file picker
     dropZone.addEventListener('click', () => fileInput.click());
+    browseBtn.addEventListener('click', () => fileInput.click());
+    filePathDisplay.addEventListener('click', () => fileInput.click());
 
     dropZone.addEventListener('dragover', (e) => {
       e.preventDefault();
@@ -423,6 +489,7 @@
 
     async function handleFile(file) {
       setError('');
+      filePathDisplay.value = file.name;
 
       if (typeof XLSX === 'undefined') {
         setError('SheetJS failed to load from cdn.sheetjs.com. Check your internet connection.');
