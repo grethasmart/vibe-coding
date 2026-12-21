@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Signature Pad — Gretha Smart</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #f4f2ec;
+      --card: #ffffff;
+      --ink: #111111;
+      --muted: #5a5852;
+      --sage: #2f6f5e;
+      --sage-soft: #e9f2ef;
+      --sage-border: #b8d3cb;
+      --border: #dddad0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 36px 20px 64px;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--sage);
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: clamp(1.8rem, 4vw, 2.3rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .subtitle {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .pad-card {
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+
+    /* Subtle checkerboard behind the canvas so you can see it is transparent */
+    .canvas-wrap {
+      position: relative;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(45deg, #f3f2ee 25%, transparent 25%),
+        linear-gradient(-45deg, #f3f2ee 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #f3f2ee 75%),
+        linear-gradient(-45deg, transparent 75%, #f3f2ee 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    }
+
+    .sign-line {
+      position: absolute;
+      left: 28px;
+      right: 28px;
+      bottom: 52px;
+      border-bottom: 1.5px dashed #b9b5aa;
+      pointer-events: none;
+    }
+
+    .sign-line::before {
+      content: "×";
+      position: absolute;
+      left: 0;
+      bottom: -4px;
+      font-size: 1.2rem;
+      color: #9a968b;
+    }
+
+    .placeholder-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.92rem;
+      color: #8c887e;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+
+    .placeholder-hint.hidden {
+      opacity: 0;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 260px;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .pen-options {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+      background: #111111;
+    }
+
+    .swatch.active {
+      border-color: var(--ink);
+      outline: 2px solid var(--sage);
+      outline-offset: 2px;
+    }
+
+    input[type="range"] {
+      width: 90px;
+      accent-color: var(--sage);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button.btn {
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1.5px solid var(--ink);
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    button.btn:hover:not(:disabled) {
+      background: #faf9f6;
+    }
+
+    button.btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.btn-primary {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #ffffff;
+    }
+
+    button.btn-primary:hover:not(:disabled) {
+      background: #24574a;
+      border-color: #24574a;
+    }
+
+    .status {
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: var(--sage);
+      min-height: 1.2em;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="eyebrow">Canvas Tool</div>
+    <h1>Signature Pad</h1>
+    <p class="subtitle">Sign with your mouse, stylus, or finger. Download a crisp PNG with a see-through background to drop onto any document.</p>
+
+    <section class="pad-card" aria-label="Signature canvas">
+      <div class="canvas-wrap">
+        <div class="sign-line" aria-hidden="true"></div>
+        <div class="placeholder-hint" id="hint">Sign here</div>
+        <canvas id="pad" aria-label="Drawing area for your signature"></canvas>
+      </div>
+
+      <div class="controls">
+        <div class="pen-options">
+          <div class="control-group" role="group" aria-label="Ink color">
+            <span>Ink</span>
+            <button type="button" class="swatch active" data-color="#111111" style="background: #111111;" aria-label="Black ink"></button>
+            <button type="button" class="swatch" data-color="#1a3b7c" style="background: #1a3b7c;" aria-label="Navy blue ink"></button>
+            <button type="button" class="swatch" data-color="#2f6f5e" style="background: #2f6f5e;" aria-label="Sage green ink"></button>
+          </div>
+
+          <label class="control-group" for="size-slider">
+            <span>Size</span>
+            <input type="range" id="size-slider" min="1.5" max="7" step="0.5" value="3">
+          </label>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn" id="undo-btn" disabled>Undo</button>
+          <button type="button" class="btn" id="clear-btn" disabled>Clear</button>
+          <button type="button" class="btn btn-primary" id="save-btn" disabled>Save PNG</button>
+        </div>
+      </div>
+
+      <p class="status" id="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("pad");
+    const ctx = canvas.getContext("2d");
+    const hint = document.getElementById("hint");
+    const undoBtn = document.getElementById("undo-btn");
+    const clearBtn = document.getElementById("clear-btn");
+    const saveBtn = document.getElementById("save-btn");
+    const sizeSlider = document.getElementById("size-slider");
+    const statusEl = document.getElementById("status");
+    const swatches = document.querySelectorAll(".swatch");
+
+    let inkColor = "#111111";
+    let lineWidth = Number(sizeSlider.value);
+    let isDrawing = false;
+    let strokes = [];
+    let currentStroke = null;
+
+    function resizeCanvas() {
+      const ratio = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.round(rect.width * ratio);
+      canvas.height = Math.round(rect.height * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      redrawAll();
+    }
+
+    function updateButtons() {
+      const hasInk = strokes.length > 0;
+      undoBtn.disabled = !hasInk;
+      clearBtn.disabled = !hasInk;
+      saveBtn.disabled = !hasInk;
+      hint.classList.toggle("hidden", hasInk);
+    }
+
+    function drawStroke(stroke) {
+      if (!stroke.points.length) return;
+      ctx.strokeStyle = stroke.color;
+      ctx.lineWidth = stroke.width;
+      ctx.beginPath();
+      ctx.moveTo(stroke.points[0].x, stroke.points[0].y);
+
+      if (stroke.points.length === 1) {
+        // Single dot tap
+        ctx.fillStyle = stroke.color;
+        ctx.arc(stroke.points[0].x, stroke.points[0].y, stroke.width / 2, 0, Math.PI * 2);
+        ctx.fill();
+        return;
+      }
+
+      for (let i = 1; i < stroke.points.length; i++) {
+        ctx.lineTo(stroke.points[i].x, stroke.points[i].y);
+      }
+      ctx.stroke();
+    }
+
+    function redrawAll() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const stroke of strokes) {
+        drawStroke(stroke);
+      }
+      updateButtons();
+    }
+
+    function getPoint(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
+      };
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      canvas.setPointerCapture(e.pointerId);
+      isDrawing = true;
+      statusEl.textContent = "";
+
+      const point = getPoint(e);
+      currentStroke = {
+        color: inkColor,
+        width: lineWidth,
+        points: [point]
+      };
+      strokes.push(currentStroke);
+      drawStroke(currentStroke);
+      updateButtons();
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!isDrawing || !currentStroke) return;
+      e.preventDefault();
+      const point = getPoint(e);
+      const last = currentStroke.points[currentStroke.points.length - 1];
+      currentStroke.points.push(point);
+
+      ctx.strokeStyle = currentStroke.color;
+      ctx.lineWidth = currentStroke.width;
+      ctx.beginPath();
+      ctx.moveTo(last.x, last.y);
+      ctx.lineTo(point.x, point.y);
+      ctx.stroke();
+    });
+
+    function stopDrawing() {
+      isDrawing = false;
+      currentStroke = null;
+    }
+
+    canvas.addEventListener("pointerup", stopDrawing);
+    canvas.addEventListener("pointercancel", stopDrawing);
+
+    swatches.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        swatches.forEach((s) => s.classList.remove("active"));
+        btn.classList.add("active");
+        inkColor = btn.dataset.color;
+      });
+    });
+
+    sizeSlider.addEventListener("input", () => {
+      lineWidth = Number(sizeSlider.value);
+    });
+
+    undoBtn.addEventListener("click", () => {
+      strokes.pop();
+      redrawAll();
+      statusEl.textContent = "";
+    });
+
+    clearBtn.addEventListener("click", () => {
+      strokes = [];
+      redrawAll();
+      statusEl.textContent = "Canvas cleared.";
+    });
+
+    saveBtn.addEventListener("click", () => {
+      if (!strokes.length) return;
+      const link = document.createElement("a");
+      link.download = "signature.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      statusEl.textContent = "Saved transparent signature.png.";
+    });
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+  </script>
+</body>
+</html>
