@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz 2 — Pick a Quiz</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #f3f1ec;
+      --card: #ffffff;
+      --ink: #171717;
+      --muted: #5a5a5a;
+      --accent: #2f6f5e;
+      --accent-soft: #e6f1ed;
+      --border: #d8d5ce;
+      --heading-font: 'Poppins', system-ui, sans-serif;
+      --body-font: 'Inter', system-ui, sans-serif;
+      --shadow: 0 10px 26px rgba(0, 0, 0, 0.07);
+      --right-bg: #e6f4ea;
+      --right-border: #2f7d4d;
+      --right-ink: #1b4d2e;
+      --wrong-bg: #fce8e6;
+      --wrong-border: #c43c35;
+      --wrong-ink: #7a1c17;
+    }
+
+    /* Theme 1: Pop Culture */
+    body.theme-pop {
+      --bg: #faf6ee;
+      --card: #fffdf8;
+      --ink: #172235;
+      --muted: #5b6270;
+      --accent: #b88a2d;
+      --accent-soft: #f7eed6;
+      --border: #dfd6c3;
+      --heading-font: 'Playfair Display', Georgia, serif;
+      --shadow: 6px 6px 0 #172235;
+    }
+
+    /* Theme 2: Music */
+    body.theme-music {
+      --bg: #151313;
+      --card: #211d1d;
+      --ink: #f7f1e8;
+      --muted: #b8aca0;
+      --accent: #e8a838;
+      --accent-soft: #332818;
+      --border: #3d3434;
+      --heading-font: 'Bebas Neue', 'Poppins', sans-serif;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      --right-bg: #193826;
+      --right-border: #4aa971;
+      --right-ink: #c6f0d6;
+      --wrong-bg: #3d1d1c;
+      --wrong-border: #d9645e;
+      --wrong-ink: #f8c9c6;
+    }
+
+    /* Theme 3: New York City */
+    body.theme-nyc {
+      --bg: #ecece9;
+      --card: #ffffff;
+      --ink: #111111;
+      --muted: #4d4d4d;
+      --accent: #0039a6;
+      --accent-soft: #e6eefc;
+      --border: #111111;
+      --heading-font: 'Inter', Helvetica, Arial, sans-serif;
+      --shadow: 0 8px 0 #111111;
+    }
+
+    /* Theme 4: FLCC Trivia (Blue & White) */
+    body.theme-flcc {
+      --bg: #eaf1f7;
+      --card: #ffffff;
+      --ink: #003865;
+      --muted: #48637a;
+      --accent: #005696;
+      --accent-soft: #dfecf7;
+      --border: #b8cfe3;
+      --heading-font: 'Poppins', system-ui, sans-serif;
+      --shadow: 0 10px 28px rgba(0, 56, 101, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 40px 20px 64px;
+      font-family: var(--body-font);
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100vh;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    /* Hub Header */
+    .hub-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .hub-header h1 {
+      margin: 0 0 8px;
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: clamp(2rem, 5vw, 2.6rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .hub-header p {
+      margin: 0 auto;
+      max-width: 460px;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    /* Clean Uniform Picker Grid */
+    .picker-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 560px) {
+      .picker-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .topic-card {
+      background: #ffffff;
+      color: #171717;
+      border: 1.5px solid #d8d5ce;
+      border-radius: 14px;
+      padding: 30px 22px;
+      text-align: center;
+      cursor: pointer;
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .topic-card:hover {
+      transform: translateY(-2px);
+      border-color: #171717;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .topic-count {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #6b6a66;
+    }
+
+    /* Quiz Stage */
+    .quiz-stage {
+      display: none;
+    }
+
+    .quiz-stage.active {
+      display: block;
+    }
+
+    .hub-stage.hidden {
+      display: none;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .top-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .back-btn {
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .back-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .progress-text {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .timer-pill {
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      color: var(--ink);
+      min-width: 64px;
+      text-align: center;
+    }
+
+    .timer-pill.warning {
+      border-color: #d9822b;
+      color: #b25e09;
+      background: #fff4e5;
+    }
+
+    .timer-pill.danger {
+      border-color: #c43c35;
+      color: #c43c35;
+      background: #fce8e6;
+      animation: pulse 0.6s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .quiz-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .quiz-card.shake {
+      animation: shake 0.36s ease;
+    }
+
+    .nyc-banner {
+      display: none;
+      background: #111111;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    body.theme-nyc .nyc-banner {
+      display: flex;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--accent-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .theme-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .question-text {
+      margin: 0 0 22px;
+      font-family: var(--heading-font);
+      font-size: clamp(1.35rem, 3.5vw, 1.75rem);
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+    }
+
+    body.theme-music .question-text {
+      font-size: clamp(1.75rem, 4vw, 2.2rem);
+      letter-spacing: 0.03em;
+    }
+
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 500;
+      padding: 13px 16px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+      transition: border-color 0.12s ease, background-color 0.12s ease, transform 0.1s ease;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateX(2px);
+    }
+
+    .choice-btn:disabled {
+      cursor: default;
+    }
+
+    .choice-btn.correct {
+      background: var(--right-bg);
+      border-color: var(--right-border);
+      color: var(--right-ink);
+      font-weight: 700;
+    }
+
+    .choice-btn.incorrect {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: var(--wrong-ink);
+      font-weight: 600;
+    }
+
+    .feedback-box {
+      display: none;
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      line-height: 1.45;
+      border: 1.5px solid var(--border);
+    }
+
+    .feedback-box.visible {
+      display: block;
+    }
+
+    .feedback-box.right {
+      background: var(--right-bg);
+      border-color: var(--right-border);
+      color: var(--right-ink);
+    }
+
+    .feedback-box.wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: var(--wrong-ink);
+    }
+
+    .next-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 18px;
+    }
+
+    .btn-primary {
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 11px 20px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    body.theme-music .btn-primary {
+      color: #151313;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    /* Results Screen */
+    .results-view {
+      display: none;
+      text-align: center;
+      padding: 12px 0;
+    }
+
+    .results-view.visible {
+      display: block;
+    }
+
+    .score-circle {
+      width: 116px;
+      height: 116px;
+      border-radius: 50%;
+      border: 5px solid var(--accent);
+      background: var(--accent-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+
+    .results-view h2 {
+      margin: 0 0 8px;
+      font-family: var(--heading-font);
+      font-size: 1.8rem;
+    }
+
+    .results-view p {
+      margin: 0 auto 22px;
+      color: var(--muted);
+      max-width: 420px;
+    }
+
+    .results-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <main class="container">
+    <!-- Topic Picker Hub -->
+    <section class="hub-stage" id="hub-stage">
+      <header class="hub-header">
+        <h1>Pick a Quiz</h1>
+        <p>Choose a topic below to play. You get 30 seconds per question.</p>
+      </header>
+
+      <div class="picker-grid" id="picker-grid"></div>
+    </section>
+
+    <!-- Active Quiz Stage -->
+    <section class="quiz-stage" id="quiz-stage" aria-live="polite">
+      <div class="top-bar">
+        <button type="button" class="back-btn" id="back-to-hub">&larr; All Quizzes</button>
+        <div class="top-meta">
+          <span class="progress-text" id="progress-text">Question 1 of 8</span>
+          <span class="timer-pill" id="timer-pill">30s</span>
+        </div>
+      </div>
+
+      <div class="quiz-card" id="quiz-card">
+        <div class="nyc-banner">
+          <span>NYC Trivia Line</span>
+          <span>Local &bull; All Boroughs</span>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+
+        <div id="question-view">
+          <div class="theme-badge" id="theme-badge">Topic</div>
+          <h2 class="question-text" id="question-text"></h2>
+          <div class="choices" id="choices"></div>
+          <div class="feedback-box" id="feedback-box"></div>
+          <div class="next-row">
+            <button type="button" class="btn-primary" id="next-btn" style="display: none;">Next Question &rarr;</button>
+          </div>
+        </div>
+
+        <div class="results-view" id="results-view">
+          <div class="score-circle" id="score-circle">0/0</div>
+          <h2 id="results-title">Nice run!</h2>
+          <p id="results-msg"></p>
+          <div class="results-actions">
+            <button type="button" class="btn-primary" id="play-again-btn">Play Again</button>
+            <button type="button" class="back-btn" id="choose-other-btn">Pick Another Quiz</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* =====================================================================
+       QUESTIONS LIST — COPY & PASTE HERE TO ADD MORE QUESTIONS
+       =====================================================================
+       HOW TO ADD A QUESTION:
+       Copy this template and paste it at the bottom of a category's list:
+
+          {
+            q: "Type your question here?",
+            choices: ["Option 1", "Option 2", "Option 3", "Option 4"],
+            answer: 0
+          },
+
+       - Keep the quotes ("") around your text.
+       - Keep the commas at the end of lines.
+       - Change "answer" to the NUMBER of the right choice:
+           0 = 1st choice
+           1 = 2nd choice
+           2 = 3rd choice
+           3 = 4th choice
+       ===================================================================== */
+
+    const QUIZZES = {
+      pop: {
+        title: "Pop Culture",
+        themeClass: "theme-pop",
+        questions: [
+          {
+            q: "Which animated movie famously features the song 'Let It Go'?",
+            choices: ["Tangled", "Frozen", "Moana", "Encanto"],
+            answer: 1
+          },
+          {
+            q: "In the TV series 'The Office', what is the name of the paper company?",
+            choices: ["Wernham Hogg", "Dunder Mifflin", "Vance Refrigeration", "Sabre Media"],
+            answer: 1
+          },
+          {
+            q: "Which artist headlined the 2023 Super Bowl Halftime Show while revealing her pregnancy?",
+            choices: ["Beyoncé", "Rihanna", "Shakira", "Cardi B"],
+            answer: 1
+          },
+          {
+            q: "What is the fictional town where 'Stranger Things' takes place?",
+            choices: ["Riverdale", "Hawkins", "Beacon Hills", "Sunnydale"],
+            answer: 1
+          },
+          {
+            q: "Which movie won the Academy Award for Best Picture in 2020, making history as the first non-English winner?",
+            choices: ["Roma", "Parasite", "Minari", "Drive My Car"],
+            answer: 1
+          },
+          {
+            q: "In 'Friends', what is the name of the coffee shop where the group hangs out?",
+            choices: ["Luke's Diner", "Central Perk", "Monk's Cafe", "Java Joe's"],
+            answer: 1
+          },
+          {
+            q: "Which streaming series features a giant red-light, green-light doll?",
+            choices: ["Dark", "Squid Game", "Money Heist", "Black Mirror"],
+            answer: 1
+          },
+          {
+            q: "What is the name of the wizarding school in the 'Harry Potter' series?",
+            choices: ["Beauxbatons", "Hogwarts", "Ilvermorny", "Durmstrang"],
+            answer: 1
+          }
+        ]
+      },
+
+      music: {
+        title: "Music",
+        themeClass: "theme-music",
+        questions: [
+          {
+            q: "Which island is widely recognized as the birthplace of reggae music?",
+            choices: ["Barbados", "Jamaica", "Trinidad & Tobago", "Grenada"],
+            answer: 1
+          },
+          {
+            q: "Which rock band released the iconic 1973 album 'The Dark Side of the Moon'?",
+            choices: ["Led Zeppelin", "Pink Floyd", "Fleetwood Mac", "Queen"],
+            answer: 1
+          },
+          {
+            q: "Which 1990s hip-hop album by Lauryn Hill won five Grammy Awards, including Album of the Year?",
+            choices: ["The Score", "The Miseducation of Lauryn Hill", "Supa Dupa Fly", "Baduizm"],
+            answer: 1
+          },
+          {
+            q: "Which artist is known for the record-breaking 'Eras Tour' that became the highest-grossing tour in history?",
+            choices: ["Beyoncé", "Taylor Swift", "Adele", "Dua Lipa"],
+            answer: 1
+          },
+          {
+            q: "Which pop icon released the 1982 album 'Thriller', the best-selling album of all time?",
+            choices: ["Prince", "Michael Jackson", "Madonna", "Stevie Wonder"],
+            answer: 1
+          },
+          {
+            q: "Soca music originated in which Caribbean nation during the 1970s?",
+            choices: ["Trinidad & Tobago", "Saint Lucia", "Antigua", "Bahamas"],
+            answer: 0
+          },
+          {
+            q: "Which legendary singer is known as the 'Queen of Soul'?",
+            choices: ["Whitney Houston", "Aretha Franklin", "Diana Ross", "Tina Turner"],
+            answer: 1
+          },
+          {
+            q: "Which British rock band wrote 'Bohemian Rhapsody'?",
+            choices: ["The Rolling Stones", "Queen", "The Beatles", "The Who"],
+            answer: 1
+          }
+        ]
+      },
+
+      flcc: {
+        title: "FLCC Trivia",
+        themeClass: "theme-flcc",
+        questions: [
+          {
+            q: "What is the official mascot of Finger Lakes Community College?",
+            choices: [
+              "Eddie the Eagle",
+              "Flick the Lake Monster",
+              "Wally the Wolf",
+              "Freddy the Falcon"
+            ],
+            answer: 1
+          },
+          {
+            q: "In which New York town is FLCC's main campus located?",
+            choices: ["Canandaigua", "Rochester", "Syracuse", "Buffalo"],
+            answer: 0
+          },
+          {
+            q: "FLCC is part of which public university system in New York?",
+            choices: ["CUNY", "SUNY", "Ivy League", "Big Ten"],
+            answer: 1
+          },
+          {
+            q: "What are the primary school colors associated with FLCC?",
+            choices: ["Red and Black", "Blue and White", "Orange and Brown", "Purple and Gold"],
+            answer: 1
+          },
+          {
+            q: "What does the acronym FLCC stand for?",
+            choices: [
+              "Finger Lakes Community College",
+              "First Lake Career Center",
+              "Federal Learning & Coding College",
+              "Finger Lakes Culinary Campus"
+            ],
+            answer: 0
+          },
+          {
+            q: "Which Finger Lake sits right near FLCC's main campus?",
+            choices: ["Cayuga Lake", "Canandaigua Lake", "Seneca Lake", "Keuka Lake"],
+            answer: 1
+          },
+          {
+            q: "What is the name of FLCC's online learning platform for courses?",
+            choices: ["Canvas", "Brightspace", "Blackboard", "Moodle"],
+            answer: 1
+          },
+          {
+            q: "What nickname is used for FLCC's athletics teams?",
+            choices: ["The Lakers", "The Bears", "The Tigers", "The Knights"],
+            answer: 0
+          }
+        ]
+      },
+
+      nyc: {
+        title: "New York City",
+        themeClass: "theme-nyc",
+        questions: [
+          {
+            q: "How many boroughs make up New York City?",
+            choices: ["Four", "Five", "Six", "Seven"],
+            answer: 1
+          },
+          {
+            q: "Which Brooklyn park is home to Prospect Park Lake and the Boathouse?",
+            choices: ["McCarren Park", "Prospect Park", "Fort Greene Park", "Brooklyn Bridge Park"],
+            answer: 1
+          },
+          {
+            q: "Which iconic borough is home to Jackson Heights, Flushing, and Astoria?",
+            choices: ["The Bronx", "Queens", "Staten Island", "Brooklyn"],
+            answer: 1
+          },
+          {
+            q: "What number can New Yorkers call or use online to report non-emergency city issues like potholes or street litter?",
+            choices: ["911", "411", "311", "511"],
+            answer: 2
+          },
+          {
+            q: "Which famous bridge connects Lower Manhattan to Brooklyn over the East River?",
+            choices: ["George Washington Bridge", "Brooklyn Bridge", "Verrazzano-Narrows Bridge", "RFK Bridge"],
+            answer: 1
+          },
+          {
+            q: "Which famous free boat ride links Lower Manhattan and Staten Island?",
+            choices: ["East River Ferry", "Staten Island Ferry", "Hudson Water Taxi", "Liberty Boat"],
+            answer: 1
+          },
+          {
+            q: "Which train line connects downtown Manhattan straight to JFK Airport's AirTrain at Howard Beach?",
+            choices: ["The 1 Train", "The A Train", "The L Train", "The Q Train"],
+            answer: 1
+          },
+          {
+            q: "In which borough is the world-famous Bronx Zoo located?",
+            choices: ["Manhattan", "The Bronx", "Queens", "Brooklyn"],
+            answer: 1
+          }
+        ]
+      }
+    };
+
+    /* =====================================================================
+       END OF QUESTIONS LIST — You do not need to edit anything below here.
+       ===================================================================== */
+
+    const pickerGrid = document.getElementById("picker-grid");
+    const hubStage = document.getElementById("hub-stage");
+    const quizStage = document.getElementById("quiz-stage");
+    const quizCard = document.getElementById("quiz-card");
+    const progressText = document.getElementById("progress-text");
+    const timerPill = document.getElementById("timer-pill");
+    const progressFill = document.getElementById("progress-fill");
+    const themeBadge = document.getElementById("theme-badge");
+    const questionView = document.getElementById("question-view");
+    const questionText = document.getElementById("question-text");
+    const choicesEl = document.getElementById("choices");
+    const feedbackBox = document.getElementById("feedback-box");
+    const nextBtn = document.getElementById("next-btn");
+    const resultsView = document.getElementById("results-view");
+    const scoreCircle = document.getElementById("score-circle");
+    const resultsTitle = document.getElementById("results-title");
+    const resultsMsg = document.getElementById("results-msg");
+
+    function renderHub() {
+      pickerGrid.innerHTML = "";
+      Object.keys(QUIZZES).forEach((key) => {
+        const qz = QUIZZES[key];
+        const count = qz.questions.length;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "topic-card";
+        btn.innerHTML = `<span>${qz.title}</span><span class="topic-count">${count} ${count === 1 ? "question" : "questions"}</span>`;
+        btn.addEventListener("click", () => startQuiz(key));
+        pickerGrid.appendChild(btn);
+      });
+    }
+
+    // Confetti setup
+    const confettiCanvas = document.getElementById("confetti-canvas");
+    const cCtx = confettiCanvas.getContext("2d");
+    let confettiPieces = [];
+    let confettiRaf = null;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti(count = 75) {
+      const colors = ["#e8a838", "#2f7d4d", "#005696", "#e05a47", "#f2cf5b", "#6ab7ff"];
+      for (let i = 0; i < count; i++) {
+        confettiPieces.push({
+          x: window.innerWidth / 2 + (Math.random() - 0.5) * 180,
+          y: window.innerHeight * 0.35,
+          vx: (Math.random() - 0.5) * 13,
+          vy: -(Math.random() * 10 + 4),
+          size: Math.random() * 7 + 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.25,
+          life: 110 + Math.random() * 40
+        });
+      }
+      if (!confettiRaf) animateConfetti();
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      for (let i = confettiPieces.length - 1; i >= 0; i--) {
+        const p = confettiPieces[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.28;
+        p.rot += p.rotSpeed;
+        p.life -= 1;
+
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate(p.rot);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        cCtx.restore();
+
+        if (p.life <= 0 || p.y > confettiCanvas.height + 20) {
+          confettiPieces.splice(i, 1);
+        }
+      }
+      if (confettiPieces.length > 0) {
+        confettiRaf = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiRaf = null;
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+    }
+
+    let activeKey = null;
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
+    let timerId = null;
+    let timeLeft = 30;
+    const QUESTION_SECONDS = 30;
+
+    function stopTimer() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function updateTimerUI() {
+      timerPill.textContent = `${timeLeft}s`;
+      timerPill.className = "timer-pill";
+      if (timeLeft <= 5) timerPill.classList.add("danger");
+      else if (timeLeft <= 10) timerPill.classList.add("warning");
+    }
+
+    function startTimer() {
+      stopTimer();
+      timeLeft = QUESTION_SECONDS;
+      timerPill.style.display = "inline-block";
+      updateTimerUI();
+
+      timerId = setInterval(() => {
+        timeLeft -= 1;
+        updateTimerUI();
+        if (timeLeft <= 0) {
+          stopTimer();
+          handleTimeout();
+        }
+      }, 1000);
+    }
+
+    function triggerShake() {
+      quizCard.classList.remove("shake");
+      void quizCard.offsetWidth;
+      quizCard.classList.add("shake");
+    }
+
+    function clearThemes() {
+      document.body.classList.remove("theme-pop", "theme-music", "theme-nyc", "theme-flcc");
+    }
+
+    function openHub() {
+      stopTimer();
+      clearThemes();
+      quizStage.classList.remove("active");
+      hubStage.classList.remove("hidden");
+    }
+
+    function startQuiz(key) {
+      activeKey = key;
+      currentIndex = 0;
+      score = 0;
+      clearThemes();
+      document.body.classList.add(QUIZZES[key].themeClass);
+
+      hubStage.classList.add("hidden");
+      quizStage.classList.add("active");
+      resultsView.classList.remove("visible");
+      questionView.style.display = "block";
+      themeBadge.textContent = QUIZZES[key].title;
+      showQuestion();
+    }
+
+    function showQuestion() {
+      answered = false;
+      const quiz = QUIZZES[activeKey];
+      const item = quiz.questions[currentIndex];
+      const total = quiz.questions.length;
+
+      progressText.textContent = `Question ${currentIndex + 1} of ${total}`;
+      progressFill.style.width = `${(currentIndex / total) * 100}%`;
+      questionText.textContent = item.q;
+      choicesEl.innerHTML = "";
+      feedbackBox.className = "feedback-box";
+      feedbackBox.textContent = "";
+      nextBtn.style.display = "none";
+
+      item.choices.forEach((label, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+        btn.textContent = label;
+        btn.addEventListener("click", () => handleAnswer(idx, btn));
+        choicesEl.appendChild(btn);
+      });
+
+      startTimer();
+    }
+
+    function showNextButton() {
+      const isLast = currentIndex === QUIZZES[activeKey].questions.length - 1;
+      nextBtn.textContent = isLast ? "See My Score →" : "Next Question →";
+      nextBtn.style.display = "inline-block";
+    }
+
+    function handleTimeout() {
+      if (answered) return;
+      answered = true;
+      const item = QUIZZES[activeKey].questions[currentIndex];
+      const buttons = choicesEl.querySelectorAll(".choice-btn");
+      buttons.forEach((b) => (b.disabled = true));
+      buttons[item.answer].classList.add("correct");
+
+      triggerShake();
+      feedbackBox.className = "feedback-box visible wrong";
+      feedbackBox.textContent = `Time's up! The right answer was: ${item.choices[item.answer]}.`;
+      showNextButton();
+    }
+
+    function handleAnswer(selectedIndex, clickedBtn) {
+      if (answered) return;
+      answered = true;
+      stopTimer();
+
+      const item = QUIZZES[activeKey].questions[currentIndex];
+      const buttons = choicesEl.querySelectorAll(".choice-btn");
+      buttons.forEach((b) => (b.disabled = true));
+
+      if (selectedIndex === item.answer) {
+        score += 1;
+        clickedBtn.classList.add("correct");
+        launchConfetti(80);
+        feedbackBox.className = "feedback-box visible right";
+        feedbackBox.textContent = "Yes! You nailed it!";
+      } else {
+        clickedBtn.classList.add("incorrect");
+        buttons[item.answer].classList.add("correct");
+        triggerShake();
+        feedbackBox.className = "feedback-box visible wrong";
+        feedbackBox.textContent = `Not quite. The right answer is: ${item.choices[item.answer]}.`;
+      }
+
+      showNextButton();
+    }
+
+    function showResults() {
+      stopTimer();
+      timerPill.style.display = "none";
+      const total = QUIZZES[activeKey].questions.length;
+      progressFill.style.width = "100%";
+      progressText.textContent = "Finished!";
+      questionView.style.display = "none";
+      resultsView.classList.add("visible");
+      scoreCircle.textContent = `${score}/${total}`;
+
+      if (score >= Math.ceil(total * 0.8)) {
+        launchConfetti(140);
+      }
+
+      if (score === total) {
+        resultsTitle.textContent = "Perfect score!";
+        resultsMsg.textContent = `You swept the ${QUIZZES[activeKey].title} quiz.`;
+      } else if (score >= Math.ceil(total * 0.6)) {
+        resultsTitle.textContent = "Solid run!";
+        resultsMsg.textContent = `You got ${score} out of ${total} right on the ${QUIZZES[activeKey].title} quiz.`;
+      } else {
+        resultsTitle.textContent = "Good warm-up!";
+        resultsMsg.textContent = `You scored ${score} out of ${total}. Give it another shot or try a different topic.`;
+      }
+    }
+
+    nextBtn.addEventListener("click", () => {
+      const total = QUIZZES[activeKey].questions.length;
+      if (currentIndex < total - 1) {
+        currentIndex += 1;
+        showQuestion();
+      } else {
+        showResults();
+      }
+    });
+
+    document.getElementById("back-to-hub").addEventListener("click", openHub);
+    document.getElementById("choose-other-btn").addEventListener("click", openHub);
+    document.getElementById("play-again-btn").addEventListener("click", () => startQuiz(activeKey));
+
+    renderHub();
+  </script>
+</body>
+</html>
