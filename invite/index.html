@@ -38,11 +38,130 @@
       align-items: center;
       justify-content: center;
       padding: 40px 20px 60px;
-      gap: 24px;
+      gap: 18px;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Ticket-style modern invite card */
+    .hidden {
+      display: none !important;
+    }
+
+    /* VIEW 1: Create / Edit Form */
+    .editor-card {
+      width: 100%;
+      max-width: 540px;
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      padding: 32px 30px;
+      box-shadow: 8px 8px 0 var(--ink);
+    }
+
+    .editor-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .editor-title {
+      margin: 0 0 20px;
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .editor-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .field input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbc7bc;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.9rem;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .field input::placeholder {
+      color: #a19e96;
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+
+    .editor-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .btn {
+      flex: 1;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #ffffff;
+      border: 1px solid var(--accent);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-dark);
+      border-color: var(--accent-dark);
+    }
+
+    .btn-secondary {
+      background-color: #ffffff;
+      color: var(--ink);
+      border: 1px solid var(--ink);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--surface);
+    }
+
+    /* VIEW 2: Finished Ticket-Style Invite */
     .invite-card {
       width: 100%;
       max-width: 540px;
@@ -113,11 +232,6 @@
       font-weight: 600;
       letter-spacing: -0.02em;
       color: var(--ink);
-      min-height: 1.3em;
-    }
-
-    .event-title.empty {
-      color: #a19e96;
     }
 
     .ticket-divider {
@@ -156,12 +270,6 @@
       font-size: 0.96rem;
       font-weight: 600;
       color: var(--ink);
-      min-height: 1.2em;
-    }
-
-    .detail-val.empty {
-      color: #a19e96;
-      font-weight: 400;
     }
 
     .note {
@@ -175,250 +283,157 @@
       color: var(--ink);
     }
 
-    /* Clean, matching editor */
-    .editor-card {
+    .invite-footer {
       width: 100%;
       max-width: 540px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 26px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.84rem;
     }
 
-    .editor-title {
-      margin: 0 0 16px;
-      font-family: 'Poppins', system-ui, sans-serif;
-      font-size: 0.88rem;
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.84rem;
       font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .link-btn:hover {
       color: var(--ink);
     }
 
-    .editor-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
+    #copy-status {
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.84rem;
     }
 
     @media (max-width: 480px) {
+      .editor-card {
+        padding: 24px 20px;
+      }
       .card-top,
       .card-body {
         padding-left: 22px;
         padding-right: 22px;
-      }
-      .editor-card {
-        padding: 22px 20px;
       }
       .editor-grid,
       .details-grid {
         grid-template-columns: 1fr;
       }
     }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .field.full {
-      grid-column: 1 / -1;
-    }
-
-    .field label {
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: var(--ink);
-    }
-
-    .field input {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid #cbc7bc;
-      background: var(--surface);
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 0.88rem;
-      transition: border-color 0.15s ease, background 0.15s ease;
-    }
-
-    .field input::placeholder {
-      color: #a19e96;
-    }
-
-    .field input:focus {
-      outline: none;
-      border-color: var(--accent);
-      background: #ffffff;
-    }
-
-    .editor-actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 18px;
-    }
-
-    .btn {
-      flex: 1;
-      border-radius: 8px;
-      padding: 12px 16px;
-      font-family: inherit;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color 0.15s ease, transform 0.1s ease;
-    }
-
-    .btn:active {
-      transform: translateY(1px);
-    }
-
-    .btn-primary {
-      background-color: var(--accent);
-      color: #ffffff;
-      border: 1px solid var(--accent);
-    }
-
-    .btn-primary:hover {
-      background-color: var(--accent-dark);
-      border-color: var(--accent-dark);
-    }
-
-    .btn-secondary {
-      background-color: #ffffff;
-      color: var(--ink);
-      border: 1px solid var(--ink);
-    }
-
-    .btn-secondary:hover {
-      background-color: var(--surface);
-    }
-
-    #link-output-wrap {
-      display: none;
-      margin-top: 16px;
-      padding-top: 16px;
-      border-top: 1px dashed var(--border);
-    }
-
-    #link-output-wrap.visible {
-      display: block;
-    }
-
-    #link-output-label {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-    }
-
-    #link-output {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--surface);
-      color: var(--ink);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.8rem;
-    }
-
-    #status-msg {
-      margin-top: 8px;
-      font-size: 0.8rem;
-      font-weight: 500;
-      color: var(--muted);
-      min-height: 1.1em;
-    }
   </style>
 </head>
 <body>
-  <main class="invite-card">
+  <!-- VIEW 1: Shown first when no URL parameters are present -->
+  <section class="editor-card" id="editor-view" aria-label="Create Invitation">
+    <div class="editor-eyebrow">Invite Builder</div>
+    <h2 class="editor-title">Fill out the details</h2>
+
+    <form id="invite-form">
+      <div class="editor-grid">
+        <div class="field">
+          <label for="in-to">Guest name</label>
+          <input id="in-to" type="text" placeholder="Sam">
+        </div>
+        <div class="field">
+          <label for="in-event">To (event)</label>
+          <input id="in-event" type="text" placeholder="Dinner, birthday, drinks...">
+        </div>
+        <div class="field">
+          <label for="in-date">Date</label>
+          <input id="in-date" type="text" placeholder="Saturday, Dec 26">
+        </div>
+        <div class="field">
+          <label for="in-time">Time</label>
+          <input id="in-time" type="text" placeholder="7:00 PM">
+        </div>
+        <div class="field full">
+          <label for="in-where">Location</label>
+          <input id="in-where" type="text" placeholder="Street address or venue">
+        </div>
+        <div class="field full">
+          <label for="in-note">Note (optional)</label>
+          <input id="in-note" type="text" placeholder="Any extra details">
+        </div>
+      </div>
+
+      <div class="editor-actions">
+        <button type="submit" class="btn btn-primary">Save &amp; view invite</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- VIEW 2: Shown automatically when the URL has ?to=... (or any parameter) -->
+  <main class="invite-card hidden" id="invite-view">
     <div class="card-top">
       <div class="card-meta">
         <span><span class="meta-dot"></span>Save the date</span>
+        <span>Admit One</span>
       </div>
       <h1 id="headline">You're invited.</h1>
     </div>
 
     <div class="card-body">
-      <p class="event-label">To</p>
-      <h2 class="event-title empty" id="event-name">Event title</h2>
+      <div id="event-section">
+        <p class="event-label">To</p>
+        <h2 class="event-title" id="event-name"></h2>
+        <hr class="ticket-divider">
+      </div>
 
-      <hr class="ticket-divider">
-
-      <div class="details-grid">
-        <div class="detail-box">
+      <div class="details-grid" id="details-grid">
+        <div class="detail-box" id="date-box">
           <div class="detail-key">Date</div>
-          <div class="detail-val empty" id="event-date">Add a date</div>
+          <div class="detail-val" id="event-date"></div>
         </div>
-        <div class="detail-box">
+        <div class="detail-box" id="time-box">
           <div class="detail-key">Time</div>
-          <div class="detail-val empty" id="event-time">Add a time</div>
+          <div class="detail-val" id="event-time"></div>
         </div>
-        <div class="detail-box full">
+        <div class="detail-box full" id="where-box">
           <div class="detail-key">Location</div>
-          <div class="detail-val empty" id="event-where">Add a location</div>
+          <div class="detail-val" id="event-where"></div>
         </div>
       </div>
 
-      <p class="note" id="event-note" style="display:none;"></p>
+      <p class="note hidden" id="event-note"></p>
     </div>
   </main>
 
-  <section class="editor-card" aria-label="Customize Invitation">
-    <h3 class="editor-title">Edit details</h3>
-    <div class="editor-grid">
-      <div class="field">
-        <label for="in-to">Guest name</label>
-        <input id="in-to" type="text" placeholder="Sam">
-      </div>
-      <div class="field">
-        <label for="in-event">To (event)</label>
-        <input id="in-event" type="text" placeholder="Dinner, birthday, drinks...">
-      </div>
-      <div class="field">
-        <label for="in-date">Date</label>
-        <input id="in-date" type="text" placeholder="Saturday, Dec 26">
-      </div>
-      <div class="field">
-        <label for="in-time">Time</label>
-        <input id="in-time" type="text" placeholder="7:00 PM">
-      </div>
-      <div class="field full">
-        <label for="in-where">Location</label>
-        <input id="in-where" type="text" placeholder="Street address or venue">
-      </div>
-      <div class="field full">
-        <label for="in-note">Note (optional)</label>
-        <input id="in-note" type="text" placeholder="Any extra details">
-      </div>
+  <div class="invite-footer hidden" id="invite-footer">
+    <button type="button" class="link-btn" id="edit-btn">Edit or create another</button>
+    <div style="display:flex; align-items:center; gap:12px;">
+      <span id="copy-status" aria-live="polite"></span>
+      <button type="button" class="link-btn" id="copy-btn">Copy shareable link</button>
     </div>
-
-    <div class="editor-actions">
-      <button type="button" class="btn btn-primary" id="save-btn">Save &amp; get link</button>
-      <button type="button" class="btn btn-secondary" id="copy-btn">Copy link</button>
-    </div>
-
-    <div id="link-output-wrap">
-      <div id="link-output-label">Shareable link</div>
-      <input type="text" id="link-output" readonly>
-      <div id="status-msg" aria-live="polite"></div>
-    </div>
-  </section>
+  </div>
 
   <script>
     const params = new URLSearchParams(window.location.search);
+    const hasParams = Array.from(params.keys()).length > 0;
+
+    const editorView = document.getElementById('editor-view');
+    const inviteView = document.getElementById('invite-view');
+    const inviteFooter = document.getElementById('invite-footer');
+    const form = document.getElementById('invite-form');
 
     const headlineEl = document.getElementById('headline');
+    const eventSection = document.getElementById('event-section');
     const eventEl = document.getElementById('event-name');
+    const dateBox = document.getElementById('date-box');
     const dateEl = document.getElementById('event-date');
+    const timeBox = document.getElementById('time-box');
     const timeEl = document.getElementById('event-time');
+    const whereBox = document.getElementById('where-box');
     const whereEl = document.getElementById('event-where');
+    const detailsGrid = document.getElementById('details-grid');
     const noteEl = document.getElementById('event-note');
 
     const inTo = document.getElementById('in-to');
@@ -428,110 +443,102 @@
     const inWhere = document.getElementById('in-where');
     const inNote = document.getElementById('in-note');
 
-    const saveBtn = document.getElementById('save-btn');
+    const editBtn = document.getElementById('edit-btn');
     const copyBtn = document.getElementById('copy-btn');
-    const linkOutputWrap = document.getElementById('link-output-wrap');
-    const linkOutput = document.getElementById('link-output');
-    const statusMsg = document.getElementById('status-msg');
+    const copyStatus = document.getElementById('copy-status');
 
-    function setField(el, value, fallback) {
-      if (value) {
-        el.textContent = value;
-        el.classList.remove('empty');
-      } else {
-        el.textContent = fallback;
-        el.classList.add('empty');
-      }
-    }
-
-    function renderInvite(data) {
-      if (data.to) {
-        headlineEl.textContent = `${data.to}, you're invited.`;
-        document.title = `${data.to}, you're invited.`;
-      } else {
-        headlineEl.textContent = "You're invited.";
-        document.title = "You're invited.";
-      }
-
-      setField(eventEl, data.event, 'Event title');
-      setField(dateEl, data.date, 'Add a date');
-      setField(timeEl, data.time, 'Add a time');
-      setField(whereEl, data.where, 'Add a location');
-
-      if (data.note) {
-        noteEl.textContent = data.note;
-        noteEl.style.display = 'block';
-      } else {
-        noteEl.textContent = '';
-        noteEl.style.display = 'none';
-      }
-    }
-
-    function getFormData() {
+    function getParamsData() {
       return {
-        to: inTo.value.trim(),
-        event: inEvent.value.trim(),
-        date: inDate.value.trim(),
-        time: inTime.value.trim(),
-        where: inWhere.value.trim(),
-        note: inNote.value.trim()
+        to: (params.get('to') || '').trim(),
+        event: (params.get('event') || '').trim(),
+        date: (params.get('date') || '').trim(),
+        time: (params.get('time') || '').trim(),
+        where: (params.get('where') || '').trim(),
+        note: (params.get('note') || '').trim()
       };
     }
 
-    function buildUrl(data) {
+    function showEditor(data) {
+      inTo.value = data.to || '';
+      inEvent.value = data.event || '';
+      inDate.value = data.date || '';
+      inTime.value = data.time || '';
+      inWhere.value = data.where || '';
+      inNote.value = data.note || '';
+
+      editorView.classList.remove('hidden');
+      inviteView.classList.add('hidden');
+      inviteFooter.classList.add('hidden');
+      document.title = 'Create Invitation';
+    }
+
+    function showInvite(data) {
+      headlineEl.textContent = data.to ? `${data.to}, you're invited.` : "You're invited.";
+      document.title = headlineEl.textContent;
+
+      if (data.event) {
+        eventEl.textContent = data.event;
+        eventSection.classList.remove('hidden');
+      } else {
+        eventSection.classList.add('hidden');
+      }
+
+      dateBox.classList.toggle('hidden', !data.date);
+      dateEl.textContent = data.date;
+
+      timeBox.classList.toggle('hidden', !data.time);
+      timeEl.textContent = data.time;
+
+      whereBox.classList.toggle('hidden', !data.where);
+      whereEl.textContent = data.where;
+
+      detailsGrid.classList.toggle('hidden', !data.date && !data.time && !data.where);
+
+      if (data.note) {
+        noteEl.textContent = data.note;
+        noteEl.classList.remove('hidden');
+      } else {
+        noteEl.classList.add('hidden');
+      }
+
+      editorView.classList.add('hidden');
+      inviteView.classList.remove('hidden');
+      inviteFooter.classList.remove('hidden');
+      copyStatus.textContent = '';
+    }
+
+    const initialData = getParamsData();
+    if (hasParams) {
+      showInvite(initialData);
+    } else {
+      showEditor(initialData);
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
       const nextParams = new URLSearchParams();
-      if (data.to) nextParams.set('to', data.to);
-      if (data.event) nextParams.set('event', data.event);
-      if (data.date) nextParams.set('date', data.date);
-      if (data.time) nextParams.set('time', data.time);
-      if (data.where) nextParams.set('where', data.where);
-      if (data.note) nextParams.set('note', data.note);
+      if (inTo.value.trim()) nextParams.set('to', inTo.value.trim());
+      if (inEvent.value.trim()) nextParams.set('event', inEvent.value.trim());
+      if (inDate.value.trim()) nextParams.set('date', inDate.value.trim());
+      if (inTime.value.trim()) nextParams.set('time', inTime.value.trim());
+      if (inWhere.value.trim()) nextParams.set('where', inWhere.value.trim());
+      if (inNote.value.trim()) nextParams.set('note', inNote.value.trim());
 
       const base = `${window.location.origin}${window.location.pathname}`;
       const query = nextParams.toString();
-      return query ? `${base}?${query}` : base;
-    }
+      window.location.href = query ? `${base}?${query}` : base;
+    });
 
-    const initialData = {
-      to: (params.get('to') || '').trim(),
-      event: (params.get('event') || '').trim(),
-      date: (params.get('date') || '').trim(),
-      time: (params.get('time') || '').trim(),
-      where: (params.get('where') || '').trim(),
-      note: (params.get('note') || '').trim()
-    };
-
-    inTo.value = initialData.to;
-    inEvent.value = initialData.event;
-    inDate.value = initialData.date;
-    inTime.value = initialData.time;
-    inWhere.value = initialData.where;
-    inNote.value = initialData.note;
-    renderInvite(initialData);
-
-    saveBtn.addEventListener('click', () => {
-      const data = getFormData();
-      renderInvite(data);
-      const url = buildUrl(data);
-      window.history.replaceState({}, '', url);
-      linkOutput.value = url;
-      linkOutputWrap.classList.add('visible');
-      statusMsg.textContent = 'Saved. Your link is ready to share.';
+    editBtn.addEventListener('click', () => {
+      showEditor(getParamsData());
     });
 
     copyBtn.addEventListener('click', async () => {
-      const data = getFormData();
-      renderInvite(data);
-      const url = buildUrl(data);
-      window.history.replaceState({}, '', url);
-      linkOutput.value = url;
-      linkOutputWrap.classList.add('visible');
       try {
-        await navigator.clipboard.writeText(url);
-        statusMsg.textContent = 'Copied to clipboard.';
+        await navigator.clipboard.writeText(window.location.href);
+        copyStatus.textContent = 'Link copied!';
       } catch {
-        linkOutput.select();
-        statusMsg.textContent = 'Highlight and copy the link above.';
+        copyStatus.textContent = 'Copy the URL from your address bar.';
       }
     });
   </script>
