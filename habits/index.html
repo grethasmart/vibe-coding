@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Habits — Gretha Smart</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #f3f1ea;
+      --card: #ffffff;
+      --ink: #1b2622;
+      --muted: #5a6963;
+      --sage: #2f6f5e;
+      --sage-dark: #235447;
+      --sage-soft: #e6f2ed;
+      --sage-border: #b3cfc5;
+      --coral: #d96b43;
+      --coral-soft: #fdeee7;
+      --gold: #d9a036;
+      --border: #dcd8cd;
+      --danger: #c43c35;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 36px 18px 68px;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: clamp(2rem, 5vw, 2.55rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+
+    /* Summary Card */
+    .summary-card {
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 5px 5px 0 var(--sage);
+    }
+
+    .summary-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .today-date {
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #faf9f5;
+      color: var(--ink);
+    }
+
+    .stat-pill.sage {
+      background: var(--sage-soft);
+      border-color: var(--sage-border);
+      color: var(--sage-dark);
+    }
+
+    .stat-pill.coral {
+      background: var(--coral-soft);
+      border-color: #efc0ae;
+      color: #a84825;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 11px;
+      border-radius: 999px;
+      background: #e9ebe6;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background-color: var(--sage);
+      transition: width 0.3s ease;
+    }
+
+    /* Reminder / Streak Banner */
+    .message-banner {
+      background: var(--sage-soft);
+      border: 1.5px solid var(--sage-border);
+      color: var(--sage-dark);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .message-banner.celebrate {
+      background: var(--coral-soft);
+      border-color: #efc0ae;
+      color: #9e411f;
+      font-weight: 600;
+    }
+
+    /* Add Habit Bar */
+    .add-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 18px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      box-shadow: 0 6px 16px rgba(27, 38, 34, 0.04);
+    }
+
+    .add-input {
+      flex: 1;
+      min-width: 180px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      color: var(--ink);
+      background: #ffffff;
+    }
+
+    .add-input:focus {
+      outline: none;
+      border-color: var(--sage);
+    }
+
+    button.btn {
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 2px solid var(--ink);
+      background: #ffffff;
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    button.btn:hover {
+      transform: translateY(-1px);
+      background: #f3f1ea;
+    }
+
+    button.btn-primary {
+      background: var(--sage);
+      border-color: var(--ink);
+      color: #ffffff;
+    }
+
+    button.btn-primary:hover {
+      background: var(--sage-dark);
+    }
+
+    button.btn-danger {
+      border-color: #e4b5b2;
+      color: var(--danger);
+      background: #fff8f7;
+    }
+
+    button.btn-danger:hover {
+      background: #fce8e6;
+      border-color: var(--danger);
+    }
+
+    /* Habit List */
+    .habit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .empty-state {
+      background: var(--card);
+      border: 1.5px dashed var(--sage-border);
+      border-radius: 14px;
+      padding: 32px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .habit-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 5px 14px rgba(27, 38, 34, 0.04);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .habit-card:hover {
+      border-color: var(--sage-border);
+    }
+
+    .habit-card.completed {
+      background: #f5fbf8;
+      border-color: var(--sage);
+    }
+
+    .check-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 2.5px solid var(--sage-border);
+      background: #ffffff;
+      color: transparent;
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+
+    .check-btn:hover {
+      border-color: var(--sage);
+      background: var(--sage-soft);
+    }
+
+    .habit-card.completed .check-btn {
+      background: var(--sage);
+      border-color: var(--sage-dark);
+      color: #ffffff;
+    }
+
+    .habit-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .habit-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .habit-name {
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .streak-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #f2f1ec;
+      color: var(--muted);
+    }
+
+    .streak-badge.hot {
+      background: var(--coral-soft);
+      color: #b5471f;
+    }
+
+    .week-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .day-dot {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.62rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .dot-circle {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      background: #ebeae4;
+      border: 1px solid #d5d3ca;
+    }
+
+    .dot-circle.done {
+      background: var(--sage);
+      border-color: var(--sage-dark);
+    }
+
+    .dot-circle.today {
+      outline: 2px solid var(--gold);
+      outline-offset: 1px;
+    }
+
+    .delete-btn {
+      border: none;
+      background: transparent;
+      color: #8f9692;
+      font-size: 1.2rem;
+      line-height: 1;
+      padding: 6px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .delete-btn:hover {
+      background: #fce8e6;
+      color: var(--danger);
+    }
+
+    /* Data & JSON Backup Panel */
+    .data-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 5px 14px rgba(27, 38, 34, 0.04);
+    }
+
+    .data-card h2 {
+      margin: 0 0 4px;
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .data-card p {
+      margin: 0 0 14px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .data-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .data-status {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--sage);
+      min-height: 1.2em;
+    }
+
+    .data-status.error {
+      color: var(--danger);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>Daily Habits</h1>
+    </header>
+
+    <!-- Today's Summary -->
+    <section class="summary-card" aria-label="Today's progress">
+      <div class="summary-top">
+        <span class="today-date" id="today-date">Today</span>
+        <div class="stats-row">
+          <span class="stat-pill sage" id="done-pill">0 / 0 done</span>
+          <span class="stat-pill coral" id="top-streak-pill">Best streak: 0</span>
+        </div>
+      </div>
+      <div class="progress-track" aria-label="Daily completion progress">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </section>
+
+    <!-- Reminder / Streak Message Banner -->
+    <div class="message-banner" id="message-banner" role="status" aria-live="polite"></div>
+
+    <!-- Add New Habit -->
+    <form class="add-card" id="add-habit-form">
+      <input type="text" id="habit-input" class="add-input" placeholder="Add a new habit (e.g. Journal 5 minutes)..." autocomplete="off">
+      <button type="submit" class="btn btn-primary">Add Habit</button>
+    </form>
+
+    <!-- Habits List -->
+    <section class="habit-list" id="habit-list" aria-label="Habit list"></section>
+
+    <!-- Export / Import / Reset -->
+    <section class="data-card" aria-label="Backup and restore your habits">
+      <h2>Your Data &amp; Backups</h2>
+      <p>Export saves all your habits and check-in history as a <code>.json</code> file you can open, read, and keep. Import restores it anytime.</p>
+      <div class="data-actions">
+        <button type="button" class="btn btn-primary" id="export-btn">Export .json</button>
+        <button type="button" class="btn" id="import-btn">Import .json</button>
+        <input type="file" id="import-file-input" accept=".json,application/json" style="display: none;">
+        <button type="button" class="btn btn-danger" id="delete-all-btn">Delete Everything</button>
+      </div>
+      <div class="data-status" id="data-status"></div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "daily_habits_tracker_v1";
+
+    const DEFAULT_HABITS = [
+      { id: "h1", name: "Drink water", completedDates: [] },
+      { id: "h2", name: "Read twenty minutes", completedDates: [] },
+      { id: "h3", name: "Walk outside", completedDates: [] },
+      { id: "h4", name: "Stretch", completedDates: [] }
+    ];
+
+    const todayDateEl = document.getElementById("today-date");
+    const donePillEl = document.getElementById("done-pill");
+    const topStreakPillEl = document.getElementById("top-streak-pill");
+    const progressFillEl = document.getElementById("progress-fill");
+    const messageBannerEl = document.getElementById("message-banner");
+    const addForm = document.getElementById("add-habit-form");
+    const habitInput = document.getElementById("habit-input");
+    const habitListEl = document.getElementById("habit-list");
+    const exportBtn = document.getElementById("export-btn");
+    const importBtn = document.getElementById("import-btn");
+    const importFileInput = document.getElementById("import-file-input");
+    const deleteAllBtn = document.getElementById("delete-all-btn");
+    const dataStatusEl = document.getElementById("data-status");
+
+    let lastCelebration = "";
+
+    function getLocalDateKey(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getLast7Days() {
+      const days = [];
+      const labels = ["S", "M", "T", "W", "T", "F", "S"];
+      const today = new Date();
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+        days.push({
+          key: getLocalDateKey(d),
+          label: labels[d.getDay()],
+          isToday: i === 0
+        });
+      }
+      return days;
+    }
+
+    function calculateStreak(completedDates) {
+      const dateSet = new Set(completedDates || []);
+      let streak = 0;
+      const cursor = new Date();
+      const todayKey = getLocalDateKey(cursor);
+
+      if (!dateSet.has(todayKey)) {
+        cursor.setDate(cursor.getDate() - 1);
+      }
+
+      while (dateSet.has(getLocalDateKey(cursor))) {
+        streak += 1;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      return streak;
+    }
+
+    function loadHabits() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw !== null) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.habits)) {
+            return parsed.habits;
+          }
+          if (Array.isArray(parsed)) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        // Ignore bad storage and fall back
+      }
+      return DEFAULT_HABITS.map((h) => ({ ...h, completedDates: [] }));
+    }
+
+    function saveHabits() {
+      const payload = {
+        app: "Daily Habits",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        habits
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    }
+
+    function showStatus(msg, isError = false) {
+      dataStatusEl.className = "data-status" + (isError ? " error" : "");
+      dataStatusEl.textContent = msg;
+    }
+
+    function updateMessageBanner(todayKey) {
+      const total = habits.length;
+      if (total === 0) {
+        messageBannerEl.className = "message-banner";
+        messageBannerEl.textContent = "Add a habit below to get started with daily reminders and streaks.";
+        return;
+      }
+
+      if (lastCelebration) {
+        messageBannerEl.className = "message-banner celebrate";
+        messageBannerEl.textContent = lastCelebration;
+        return;
+      }
+
+      const remaining = habits.filter((h) => !(h.completedDates || []).includes(todayKey));
+      if (remaining.length === 0) {
+        messageBannerEl.className = "message-banner celebrate";
+        messageBannerEl.textContent = "Congratulations! You completed all of your habits for today.";
+        return;
+      }
+
+      const names = remaining.slice(0, 2).map((h) => h.name);
+      const listText = remaining.length === 1
+        ? names[0]
+        : remaining.length === 2
+          ? `${names[0]} and ${names[1]}`
+          : `${names[0]}, ${names[1]}, and ${remaining.length - 2} more`;
+
+      messageBannerEl.className = "message-banner";
+      messageBannerEl.textContent = `Reminder: Make sure you do ${listText} today.`;
+    }
+
+    let habits = loadHabits();
+
+    function render() {
+      const todayKey = getLocalDateKey();
+      const last7 = getLast7Days();
+
+      todayDateEl.textContent = new Date().toLocaleDateString(undefined, {
+        weekday: "long",
+        month: "short",
+        day: "numeric"
+      });
+
+      const total = habits.length;
+      const doneToday = habits.filter((h) => (h.completedDates || []).includes(todayKey)).length;
+      const bestStreak = habits.reduce((max, h) => Math.max(max, calculateStreak(h.completedDates)), 0);
+
+      donePillEl.textContent = `${doneToday} / ${total} done`;
+      topStreakPillEl.textContent = `Best streak: ${bestStreak} ${bestStreak === 1 ? "day" : "days"}`;
+      progressFillEl.style.width = total > 0 ? `${(doneToday / total) * 100}%` : "0%";
+
+      updateMessageBanner(todayKey);
+
+      habitListEl.innerHTML = "";
+      if (total === 0) {
+        habitListEl.innerHTML = `<div class="empty-state">No habits right now. Add one above or click <strong>Import .json</strong> to restore a backup.</div>`;
+        return;
+      }
+
+      habits.forEach((habit) => {
+        const isDone = (habit.completedDates || []).includes(todayKey);
+        const streak = calculateStreak(habit.completedDates);
+
+        const card = document.createElement("article");
+        card.className = "habit-card" + (isDone ? " completed" : "");
+
+        const checkBtn = document.createElement("button");
+        checkBtn.type = "button";
+        checkBtn.className = "check-btn";
+        checkBtn.setAttribute("aria-pressed", String(isDone));
+        checkBtn.setAttribute("aria-label", `Mark ${habit.name} as ${isDone ? "incomplete" : "complete"} for today`);
+        checkBtn.textContent = "✓";
+        checkBtn.addEventListener("click", () => toggleHabitToday(habit.id));
+
+        const main = document.createElement("div");
+        main.className = "habit-main";
+
+        const titleRow = document.createElement("div");
+        titleRow.className = "habit-title-row";
+
+        const name = document.createElement("span");
+        name.className = "habit-name";
+        name.textContent = habit.name;
+
+        const streakBadge = document.createElement("span");
+        streakBadge.className = "streak-badge" + (streak > 0 ? " hot" : "");
+        streakBadge.textContent = streak > 0
+          ? `${streak}-day streak`
+          : "0-day streak";
+
+        titleRow.appendChild(name);
+        titleRow.appendChild(streakBadge);
+
+        const weekRow = document.createElement("div");
+        weekRow.className = "week-dots";
+        last7.forEach((day) => {
+          const wrap = document.createElement("span");
+          wrap.className = "day-dot";
+
+          const dot = document.createElement("span");
+          dot.className = "dot-circle" +
+            ((habit.completedDates || []).includes(day.key) ? " done" : "") +
+            (day.isToday ? " today" : "");
+
+          const lbl = document.createElement("span");
+          lbl.textContent = day.label;
+
+          wrap.appendChild(dot);
+          wrap.appendChild(lbl);
+          weekRow.appendChild(wrap);
+        });
+
+        main.appendChild(titleRow);
+        main.appendChild(weekRow);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "delete-btn";
+        delBtn.setAttribute("aria-label", `Delete ${habit.name}`);
+        delBtn.textContent = "×";
+        delBtn.addEventListener("click", () => {
+          habits = habits.filter((h) => h.id !== habit.id);
+          lastCelebration = "";
+          saveHabits();
+          render();
+        });
+
+        card.appendChild(checkBtn);
+        card.appendChild(main);
+        card.appendChild(delBtn);
+        habitListEl.appendChild(card);
+      });
+    }
+
+    function toggleHabitToday(id) {
+      const todayKey = getLocalDateKey();
+      const habit = habits.find((h) => h.id === id);
+      if (!habit) return;
+      if (!Array.isArray(habit.completedDates)) habit.completedDates = [];
+
+      const idx = habit.completedDates.indexOf(todayKey);
+      if (idx >= 0) {
+        habit.completedDates.splice(idx, 1);
+        lastCelebration = "";
+      } else {
+        habit.completedDates.push(todayKey);
+        const streak = calculateStreak(habit.completedDates);
+        lastCelebration = streak === 1
+          ? `Congratulations! You started a 1-day streak for ${habit.name}.`
+          : `Congratulations! You hit a ${streak}-day streak for ${habit.name}. Keep it going.`;
+      }
+      saveHabits();
+      render();
+    }
+
+    addForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = habitInput.value.trim();
+      if (!name) return;
+      habits.push({
+        id: "h_" + Date.now(),
+        name,
+        completedDates: []
+      });
+      habitInput.value = "";
+      lastCelebration = "";
+      saveHabits();
+      render();
+      showStatus(`Added "${name}" to your habits.`);
+    });
+
+    exportBtn.addEventListener("click", () => {
+      const payload = {
+        app: "Daily Habits",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        habits
+      };
+      const jsonText = JSON.stringify(payload, null, 2);
+      const blob = new Blob([jsonText], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `habits-backup-${getLocalDateKey()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showStatus(`Exported ${habits.length} ${habits.length === 1 ? "habit" : "habits"} as JSON.`);
+    });
+
+    importBtn.addEventListener("click", () => {
+      importFileInput.value = "";
+      importFileInput.click();
+    });
+
+    importFileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          const importedHabits = Array.isArray(parsed)
+            ? parsed
+            : (parsed && Array.isArray(parsed.habits) ? parsed.habits : null);
+
+          if (!importedHabits) {
+            showStatus("That file doesn't look like a valid habits backup.", true);
+            return;
+          }
+
+          habits = importedHabits.map((h, i) => ({
+            id: h.id || `h_${Date.now()}_${i}`,
+            name: String(h.name || "Untitled Habit"),
+            completedDates: Array.isArray(h.completedDates) ? h.completedDates : []
+          }));
+          lastCelebration = "";
+          saveHabits();
+          render();
+          showStatus(`Imported ${habits.length} ${habits.length === 1 ? "habit" : "habits"} from ${file.name}.`);
+        } catch (err) {
+          showStatus("Could not read that file. Make sure it is a valid .json backup.", true);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    deleteAllBtn.addEventListener("click", () => {
+      if (!confirm("Delete all habits and check-in history from this browser? Make sure you exported a backup first!")) {
+        return;
+      }
+      habits = [];
+      lastCelebration = "";
+      saveHabits();
+      render();
+      showStatus("Everything deleted. You can restore it anytime with Import .json.");
+    });
+
+    render();
+  </script>
+</body>
+</html>
