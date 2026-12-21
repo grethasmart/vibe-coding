@@ -3,214 +3,461 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gretha Smart | Vibe Coding</title>
+  <title>Gretha Smart — Vibe Coding Portfolio</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+
   <style>
     :root {
-      --bg-color: #f8fafc;
-      --card-bg: #ffffff;
-      --text-main: #0f172a;
-      --text-muted: #475569;
-      --accent: #6d28d9;
-      --border: #e2e8f0;
+      --bg: #f4f2ec;
+      --card: #ffffff;
+      --ink: #111111;
+      --muted: #5a5852;
+      --sage: #2f6f5e;
+      --sage-soft: #e9f2ef;
+      --sage-border: #b8d3cb;
+      --border: #dddad0;
     }
 
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
     }
 
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background-color: var(--bg-color);
-      color: var(--text-main);
+      margin: 0;
+      padding: 36px 20px 64px;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
       line-height: 1.6;
-      padding: 3.5rem 1.5rem;
+      -webkit-font-smoothing: antialiased;
     }
 
     .container {
-      max-width: 960px;
+      width: 100%;
+      max-width: 860px;
       margin: 0 auto;
     }
 
-    header {
-      text-align: center;
-      margin-bottom: 3rem;
+    /* Hero / First Screen */
+    .hero {
+      margin-bottom: 40px;
+      padding-bottom: 28px;
+      border-bottom: 2px solid var(--ink);
     }
 
-    header h1 {
-      font-size: 2.5rem;
-      font-weight: 800;
+    .eyebrow {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--sage);
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: clamp(2rem, 5vw, 2.8rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .tagline {
+      margin: 0;
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 660px;
+    }
+
+    .built-note {
+      margin: 16px 0 0;
+      display: inline-block;
+      padding: 8px 14px;
+      background: var(--sage-soft);
+      border: 1.5px solid var(--sage-border);
+      border-radius: 8px;
+      font-size: 0.86rem;
+      color: var(--sage);
+      font-weight: 500;
+    }
+
+    h2 {
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
       letter-spacing: -0.02em;
-      margin-bottom: 0.4rem;
+      margin: 44px 0 18px;
+      color: var(--ink);
     }
 
-    header p {
-      color: var(--text-muted);
-      font-size: 1.15rem;
+    /* Featured App Cards */
+    .app-card {
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 28px;
+      box-shadow: 5px 5px 0 var(--ink);
     }
 
-    /* Responsive Card Grid */
-    .card-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 1.5rem;
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
     }
 
-    /* Individual Project Card */
-    .card {
-      position: relative;
-      background-color: var(--card-bg);
-      border: 1px solid var(--border);
-      border-top: 4px solid var(--accent);
-      border-radius: 12px;
-      padding: 1.75rem;
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.04);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-    }
-
-    .card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 20px -4px rgba(109, 40, 217, 0.12);
-    }
-
-    .card h2 {
+    .app-title {
+      margin: 0;
+      font-family: 'Poppins', system-ui, sans-serif;
       font-size: 1.25rem;
       font-weight: 700;
-      margin-bottom: 0.6rem;
     }
 
-    /* Hyperlink Title */
-    .card h2 a {
-      color: var(--text-main);
+    .app-link {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--sage);
       text-decoration: none;
-      transition: color 0.15s ease;
+      border-bottom: 2px solid var(--sage);
+      padding-bottom: 1px;
     }
 
-    /* Makes the entire card clickable while keeping the title as the semantic link */
-    .card h2 a::after {
-      content: "";
-      position: absolute;
-      inset: 0;
+    .app-link:hover {
+      color: var(--ink);
+      border-color: var(--ink);
     }
 
-    .card h2 a:hover,
-    .card:hover h2 a {
-      color: var(--accent);
-      text-decoration: underline;
-      text-underline-offset: 4px;
+    .app-screenshot {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      margin-bottom: 18px;
+      background: #eceae2;
     }
 
-    .card p {
-      font-size: 0.95rem;
-      color: var(--text-muted);
+    .story-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
     }
 
-    footer {
-      text-align: center;
-      margin-top: 4rem;
+    @media (max-width: 600px) {
+      .story-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .story-box {
+      background: #faf9f6;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .story-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--sage);
+      margin-bottom: 4px;
+    }
+
+    .story-box p {
+      margin: 0;
       font-size: 0.9rem;
-      color: var(--text-muted);
+      color: var(--ink);
+    }
+
+    /* Reflection */
+    .reflection-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .reflection-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .reflection-card {
+      background: var(--card);
+      border: 1.5px solid var(--sage-border);
+      border-top: 4px solid var(--sage);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .reflection-card h3 {
+      margin: 0 0 8px;
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--sage);
+    }
+
+    .reflection-card p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+
+    /* Everything Else List */
+    .other-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .other-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    .other-list li:last-child {
+      border-bottom: none;
+    }
+
+    .other-list a {
+      font-weight: 600;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .other-list a:hover {
+      color: var(--sage);
+      text-decoration: underline;
+    }
+
+    .other-desc {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .footer {
+      margin-top: 40px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: center;
     }
   </style>
 </head>
 <body>
-
-  <div class="container">
-    <header>
+  <main class="container">
+    <header class="hero">
+      <div class="eyebrow">Vibe Coding Portfolio &bull; Fall 2026</div>
       <h1>Gretha Smart</h1>
-      <p>Web &amp; Mobile Development — Project Directory</p>
+      <p class="tagline">Web &amp; Mobile Development student building clean, practical web apps and browser tools.</p>
+      <p class="built-note">How these were built: I described each app and its design choices, an AI wrote the code, and I tested, edited, and fixed what broke.</p>
     </header>
 
-    <main class="card-grid">
-      <!-- 1. Hello -->
-      <article class="card">
-        <h2><a href="https://grethasmart.github.io/vibe-coding/hello/">Hello</a></h2>
-        <p>First published web page and live repository setup check.</p>
+    <section aria-labelledby="featured-heading">
+      <h2 id="featured-heading">Featured Apps</h2>
+
+      <!-- Featured 1: Tropical New Tab Start Page -->
+      <article class="app-card">
+        <div class="app-header">
+          <h3 class="app-title">Tropical New Tab Start Page</h3>
+          <a class="app-link" href="https://grethasmart.github.io/vibe-coding/new-tab/">Open live app &rarr;</a>
+        </div>
+        <img class="app-screenshot" src="images/new-tab.png" alt="Tropical New Tab Start Page showing the clock, Google search bar, and custom logo tiles for FLCC Self-Service, Google, Target, and Amazon.">
+        <div class="story-grid">
+          <div class="story-box">
+            <div class="story-label">The Problem</div>
+            <p>Chrome's default new tab felt plain and didn't give me quick access to the four sites I open every day for school and errands.</p>
+          </div>
+          <div class="story-box">
+            <div class="story-label">How I Asked For It</div>
+            <p>I asked for a custom start page with a Google search bar, a live clock, editable quick links saved in localStorage, and an illustrated tropical background with real site logos.</p>
+          </div>
+          <div class="story-box">
+            <div class="story-label">What Broke</div>
+            <p>At first it only changed my startup page instead of opening whenever I clicked to open a new tab.</p>
+          </div>
+          <div class="story-box">
+            <div class="story-label">What I Changed</div>
+            <p>I added a New Tab Redirect extension and pointed it at my GitHub Pages URL so every new tab loads my custom page automatically.</p>
+          </div>
+        </div>
       </article>
 
-      <!-- 2. QR Code -->
-      <article class="card">
-        <h2><a href="https://grethasmart.github.io/vibe-coding/qr-code-v1/">QR Code</a></h2>
-        <p>Interactive tool for generating custom scannable QR codes.</p>
+      <!-- Featured 2: ADA Compliant Word Game -->
+      <article class="app-card">
+        <div class="app-header">
+          <h3 class="app-title">Word Game (ADA Compliant)</h3>
+          <a class="app-link" href="https://grethasmart.github.io/vibe-coding/word-game/">Open live app &rarr;</a>
+        </div>
+        <img class="app-screenshot" src="images/word-game.png" alt="ADA compliant Word Game showing color-coded letter tiles and keyboard-accessible controls.">
+        <div class="story-grid">
+          <div class="story-box">
+            <div class="story-label">The Problem</div>
+            <p>Many casual word games rely only on color cues, making them difficult to play for people using screen readers or keyboards.</p>
+          </div>
+          <div class="story-box">
+            <div class="story-label">How I Asked For It</div>
+            <p>I asked for a clean word guessing game built with accessibility in mind so anyone could play using keyboard navigation and clear feedback.</p>
+          </div>
+          <div class="story-box">
+            <div class="story-label">What Broke</div>
+            <p>I tested to make sure players could easily use keys and arrows to easily navigate the game</p>
+          </div>
+          <div class="story-box">
+            <div class="story-label">What I Changed</div>
+            <p>I added a voice option so that anyone with visual impairment could receive an audio prompt for each action</p>
+          </div>
+        </div>
       </article>
 
-      <!-- 3. Pomodoro -->
-      <article class="card">
-        <h2><a href="https://grethasmart.github.io/vibe-coding/Pomodoro%20-%20v1/">Pomodoro Timer</a></h2>
-        <p>Focus timer designed for structured work intervals and breaks.</p>
+      <!-- Featured 3: NYC Adventure Game -->
+      <article class="app-card">
+        <div class="app-header">
+          <h3 class="app-title">Adventure Game (NYC)</h3>
+          <a class="app-link" href="https://grethasmart.github.io/vibe-coding/adventure/">Open live app &rarr;</a>
+        </div>
+        <img class="app-screenshot" src="images/adventure.png" alt="NYC Adventure Game screen showing the story prompt and interactive choice buttons.">
+        <div class="story-grid">
+          <div class="story-box">
+            <div class="story-label">The Problem</div>
+            <p>I wanted to build a fun, interactive story set in New York City where the player's choices change what happens next.</p>
+          </div>
+          <div class="story-box">
+            <div class="story-label">How I Asked For It</div>
+            <p>I asked for a branching choose your own-adventure web game set in NYC with clear choices and pages that connect cleanly.</p>
+          </div>
+          <div class="story-box">
+            <div class="story-label">What Broke</div>
+            <p>AI needed alot of assistance with visual consistency and button functionality</p>
+          </div>
+          <div class="story-box">
+            <div class="story-label">What I Changed</div>
+            <p>I simplified some options and  worked with AI to create consistent prompts</p>
+          </div>
+        </div>
       </article>
+    </section>
 
-      <!-- 4. Countdown -->
-      <article class="card">
-        <h2><a href="https://grethasmart.github.io/vibe-coding/countdown/">Countdown</a></h2>
-        <p>Real-time clock counting down to Halloween.</p>
-      </article>
+    <section aria-labelledby="reflection-heading">
+      <h2 id="reflection-heading">What I Learned</h2>
+      <div class="reflection-grid">
+        <div class="reflection-card">
+          <h3>Where I Started</h3>
+          <p>At the start of the semester I wasn't sure how GitHub Pages paths worked or why some folders needed an index.html file while Chrome extensions used manifest.json instead.</p>
+        </div>
+        <div class="reflection-card">
+          <h3>One Moment It Broke</h3>
+          <p>My invite page worked locally on my desktop, but the live GitHub link kept showing the old version until I noticed the trailing slash and browser cache issue.</p>
+        </div>
+        <div class="reflection-card">
+          <h3>How My Prompting Changed</h3>
+          <p>I stopped asking for a generic app and started specifying exact layout, fonts, colors I didn't want, and what each app needed to remember.</p>
+        </div>
+        <div class="reflection-card">
+          <h3>What I Check Now</h3>
+          <p>Now I test the live GitHub link directly, check for missing alt text, and verify that links and saved notes still work after a refresh.</p>
+        </div>
+      </div>
+    </section>
 
-      <!-- 5. Recipe -->
-      <article class="card">
-        <h2><a href="https://grethasmart.github.io/vibe-coding/recipe/">Recipe Card</a></h2>
-        <p>Personal recipe page featuring ingredients, instructions, and cooking notes.</p>
-      </article>
+    <section aria-labelledby="other-heading">
+      <h2 id="other-heading">Everything Else</h2>
+      <ul class="other-list">
+        <li>
+          <a href="https://grethasmart.github.io/vibe-coding/dashboard/">Spreadsheet Dashboard</a>
+          <span class="other-desc">Interactive charts built from uploaded spreadsheets</span>
+        </li>
+        <li>
+          <a href="https://grethasmart.github.io/vibe-coding/invite/">Query-String Invite Page</a>
+          <span class="other-desc">Personalized invite powered by URL parameters</span>
+        </li>
+        <li>
+          <a href="https://github.com/grethasmart/vibe-coding/tree/main/side-panel">Page Stats &amp; Notes Side Panel</a>
+          <span class="other-desc">Chrome extension for page counts, alt-text checks, and saved notes</span>
+        </li>
+        <li>
+          <a href="https://github.com/grethasmart/vibe-coding/tree/main/quickdraw">Quickdraw Right-Click Extension</a>
+          <span class="other-desc">Chrome context menu for emails and links</span>
+        </li>
+        <li>
+          <a href="https://github.com/grethasmart/vibe-coding/tree/main/word-swap">Wikipedia Word Swapper Extension</a>
+          <span class="other-desc">Content script that swaps words automatically</span>
+        </li>
+        <li>
+          <a href="https://grethasmart.github.io/vibe-coding/qr-code-v1/">QR Code</a>
+          <span class="other-desc">Interactive tool for generating custom scannable QR codes</span>
+        </li>
+        <li>
+          <a href="https://grethasmart.github.io/vibe-coding/Pomodoro/">Pomodoro Timer</a>
+          <span class="other-desc">Focus timer designed for structured work intervals and breaks</span>
+        </li>
+        <li>
+          <a href="https://grethasmart.github.io/vibe-coding/countdown/">Countdown</a>
+          <span class="other-desc">Real-time clock counting down to Halloween</span>
+        </li>
+        <li>
+          <a href="https://grethasmart.github.io/vibe-coding/recipe/">Recipe Card</a>
+          <span class="other-desc">Personal recipe page featuring ingredients, instructions, and cooking notes</span>
+        </li>
+        <li>
+          <a href="https://grethasmart.github.io/vibe-coding/slider/">Slider</a>
+          <span class="other-desc">Interactive Polaroid-style photo gallery with a synchronized slider</span>
+        </li>
+        <li>
+          <a href="https://grethasmart.github.io/vibe-coding/my-page/">My Page</a>
+          <span class="other-desc">Digital scrapbook showcasing a little bit about me</span>
+        </li>
+        <li>
+          <a href="https://grethasmart.github.io/vibe-coding/magic-8ball/">Magic 8-Ball</a>
+          <span class="other-desc">Custom Magic 8-Ball app</span>
+        </li>
+        <li>
+          <a href="https://grethasmart.github.io/vibe-coding/decision-maker/">Decision Maker</a>
+          <span class="other-desc">An app that helps you choose</span>
+        </li>
+        <li>
+          <a href="https://grethasmart.github.io/vibe-coding/decision-maker-2/">Decision Maker 2</a>
+          <span class="other-desc">An app that helps you share decision making</span>
+        </li>
+        <li>
+          <a href="https://grethasmart.github.io/vibe-coding/breathing-buddy/">Breathing Buddy</a>
+          <span class="other-desc">Breathing exercise to create a calm spirit</span>
+        </li>
+        <li>
+          <a href="https://grethasmart.github.io/vibe-coding/sign-up/">Sign Up Sheet</a>
+          <span class="other-desc">Study group sign up sheet</span>
+        </li>
+        <li>
+          <a href="https://grethasmart.github.io/vibe-coding/hello/">Hello</a>
+          <span class="other-desc">First published web page and live repository setup check</span>
+        </li>
+      </ul>
+    </section>
 
-      <!-- 6. Slider -->
-      <article class="card">
-        <h2><a href="https://grethasmart.github.io/vibe-coding/slider/">Slider</a></h2>
-        <p>Interactive Polaroid-style photo gallery of my family with a synchronized slider.</p>
-      </article>
-
-      <!-- 7. My Page -->
-      <article class="card">
-        <h2><a href="https://grethasmart.github.io/vibe-coding/my-page/">My Page</a></h2>
-        <p>Digital scrapbook showcasing a little bit about me.</p>
-      </article>
-
-            <!-- 8. Magic 8-Ball -->
-      <article class="card">
-        <h2><a href="https://grethasmart.github.io/vibe-coding/magic-8ball/">Magic 8-Ball</a></h2>
-        <p>Custom Magic 8-Ball.</p>
-      </article>
-
-          <!-- 9. Decision Maker -->
-      <article class="card">
-        <h2><a href="https://grethasmart.github.io/vibe-coding/decision-maker/">Decision Maker</a></h2>
-        <p>An App that helps you choose.</p>
-      </article>
-
-                <!-- 10. Breathing Buddy -->
-      <article class="card">
-        <h2><a href="https://grethasmart.github.io/vibe-coding/breathing-buddy/">Breathing Buddy</a></h2>
-        <p>Breathing exercise to create a calm spirit.</p>
-      </article>
-
-                <!--11. Decision Maker 2 -->
-      <article class="card">
-        <h2><a href="https://grethasmart.github.io/vibe-coding/decision-maker-2/">Decision Maker 2</a></h2>
-        <p>An App that helps you share decision making.</p>
-      </article>
-
-            <article class="card">
-        <h2><a href="https://grethasmart.github.io/vibe-coding/adventure/">Adventure Game</a></h2>
-        <p>An adventure game set in NYC.</p>
-      </article>
-
-                  <article class="card">
-        <h2><a href="https://grethasmart.github.io/vibe-coding/word-game/">Word Game</a></h2>
-        <p>A ADA compliant word game.</p>
-      </article>
-
-                        <article class="card">
-        <h2><a href="https://grethasmart.github.io/vibe-coding/sign-up/">Sign Up Sheet</a></h2>
-        <p>Study group sign up sheet</p>
-      </article>
-
-
-    </main>
-
-    <footer>
-      <p>&copy; 2026 Gretha Smart</p>
+    <footer class="footer">
+      &copy; 2026 Gretha Smart &bull; Vibe Coding Portfolio
     </footer>
-  </div>
-
+  </main>
 </body>
 </html>
