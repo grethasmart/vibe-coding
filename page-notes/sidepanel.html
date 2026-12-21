@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page Stats &amp; Notes</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #f4f2ec;
+      --card: #ffffff;
+      --ink: #111111;
+      --muted: #62605a;
+      --sage: #2f6f5e;
+      --sage-soft: #e9f2ef;
+      --sage-border: #b8d3cb;
+      --border: #dddad0;
+      --warn-bg: #fdf4e7;
+      --warn-border: #e5b869;
+      --warn-ink: #8a5600;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .header {
+      margin-bottom: 14px;
+    }
+
+    .eyebrow {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--sage);
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .page-url {
+      margin: 6px 0 0;
+      font-size: 0.74rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 13px;
+    }
+
+    .stat-card.full {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .stat-card.warning {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+    }
+
+    .stat-card.warning .stat-label {
+      color: var(--warn-ink);
+    }
+
+    .stat-card.warning .stat-value {
+      color: var(--warn-ink);
+    }
+
+    .stat-card.good {
+      background: var(--sage-soft);
+      border-color: var(--sage-border);
+    }
+
+    .stat-card.good .stat-label,
+    .stat-card.good .stat-value {
+      color: var(--sage);
+    }
+
+    .stat-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      margin-top: 4px;
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+
+    .stat-card.full .stat-value {
+      margin-top: 0;
+    }
+
+    .refresh-btn {
+      width: 100%;
+      margin-bottom: 16px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--ink);
+      background: var(--card);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .refresh-btn:hover {
+      background: #faf9f6;
+    }
+
+    /* Notes Card (Sage Green Accents) */
+    .notes-card {
+      background: var(--card);
+      border: 1.5px solid var(--sage-border);
+      border-top: 4px solid var(--sage);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .notes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .notes-title {
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--sage);
+    }
+
+    .save-status {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--sage);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 170px;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 11px;
+      background: #fafbfa;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--sage);
+      background: #ffffff;
+    }
+
+    .notes-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .notes-hint {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .clear-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .clear-btn:hover {
+      color: var(--ink);
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="eyebrow">Side Panel</div>
+    <h1>Page Stats &amp; Notes</h1>
+    <p class="page-url" id="page-url">Waiting for a page...</p>
+  </header>
+
+  <section class="stats-grid" aria-label="Page statistics">
+    <div class="stat-card">
+      <div class="stat-label">Words</div>
+      <div class="stat-value" id="stat-words">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Read time</div>
+      <div class="stat-value" id="stat-read">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Links</div>
+      <div class="stat-value" id="stat-links">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Images</div>
+      <div class="stat-value" id="stat-images">—</div>
+    </div>
+    <div class="stat-card full" id="alt-card">
+      <div>
+        <div class="stat-label">Images missing alt text</div>
+        <div class="notes-hint" id="alt-hint">Screen-reader accessibility check</div>
+      </div>
+      <div class="stat-value" id="stat-missing-alt">—</div>
+    </div>
+  </section>
+
+  <button type="button" class="refresh-btn" id="refresh-btn">Refresh page stats</button>
+
+  <section class="notes-card" aria-label="Page notes">
+    <div class="notes-header">
+      <span class="notes-title">My notes for this page</span>
+      <span class="save-status" id="save-status"></span>
+    </div>
+    <textarea id="note-box" placeholder="Write a note about this page... It saves automatically even if you close the tab."></textarea>
+    <div class="notes-footer">
+      <span class="notes-hint">Stored locally in Chrome</span>
+      <button type="button" class="clear-btn" id="clear-btn">Clear note</button>
+    </div>
+  </section>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>
