@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pocket List — Send to Phone</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+
+  <!-- QR code generator library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #f4f2ec;
+      --card: #ffffff;
+      --ink: #171717;
+      --muted: #5c5b55;
+      --sage: #2f6f5e;
+      --sage-dark: #235447;
+      --sage-soft: #e6f1ed;
+      --sage-border: #b6d1c8;
+      --border: #dcd8ce;
+      --danger: #c43c35;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 32px 18px 64px;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 580px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--sage);
+      background: var(--sage-soft);
+      border: 1px solid var(--sage-border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: clamp(1.85rem, 5vw, 2.35rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .subtitle {
+      margin: 0 auto;
+      font-size: 0.94rem;
+      color: var(--muted);
+      max-width: 440px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+
+    .title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .list-title-input {
+      flex: 1;
+      min-width: 160px;
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      border: 1.5px solid transparent;
+      border-radius: 8px;
+      padding: 4px 8px;
+      margin-left: -8px;
+      color: var(--ink);
+      background: transparent;
+    }
+
+    .list-title-input:focus {
+      outline: none;
+      border-color: var(--sage-border);
+      background: #faf9f6;
+    }
+
+    .count-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--sage);
+      background: var(--sage-soft);
+      border-radius: 999px;
+      padding: 4px 11px;
+    }
+
+    /* Add Item Form */
+    .add-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .add-form input {
+      flex: 1;
+      font-family: inherit;
+      font-size: 0.96rem;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    .add-form input:focus {
+      outline: none;
+      border-color: var(--sage);
+    }
+
+    button.btn {
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 2px solid var(--ink);
+      background: #ffffff;
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    button.btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: #f4f2ec;
+    }
+
+    button.btn-primary {
+      background: var(--sage);
+      border-color: var(--ink);
+      color: #ffffff;
+    }
+
+    button.btn-primary:hover:not(:disabled) {
+      background: var(--sage-dark);
+    }
+
+    button.btn-send {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.96rem;
+      padding: 13px 18px;
+    }
+
+    button.btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* List Items */
+    .item-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 18px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #faf9f6;
+    }
+
+    .empty-state {
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      background: #ffffff;
+    }
+
+    .list-item:last-child {
+      border-bottom: none;
+    }
+
+    .list-item input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--sage);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .item-text {
+      flex: 1;
+      font-size: 0.96rem;
+      word-break: break-word;
+    }
+
+    .list-item.done .item-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .delete-btn {
+      border: none;
+      background: transparent;
+      color: #8b8880;
+      font-size: 1.15rem;
+      line-height: 1;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .delete-btn:hover {
+      background: #fce8e6;
+      color: var(--danger);
+    }
+
+    .footer-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .text-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+
+    .text-btn:hover {
+      color: var(--danger);
+      text-decoration: underline;
+    }
+
+    /* Modals (QR Share & Incoming Import Prompt) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 17, 17, 0.55);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card);
+      border: 2.5px solid var(--ink);
+      border-radius: 18px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+    }
+
+    .modal h2 {
+      margin: 0 0 8px;
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 1.35rem;
+    }
+
+    .modal p {
+      margin: 0 0 18px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .qr-box {
+      display: inline-flex;
+      padding: 16px;
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+
+    .share-url-preview {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.8rem;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #faf9f6;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .import-preview {
+      text-align: left;
+      max-height: 160px;
+      overflow-y: auto;
+      background: #faf9f6;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      font-size: 0.88rem;
+    }
+
+    .import-preview ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .status-note {
+      font-size: 0.8rem;
+      color: var(--sage);
+      font-weight: 600;
+      margin-top: 8px;
+      min-height: 1.2em;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div class="eyebrow">No Account Needed</div>
+      <h1>Pocket List</h1>
+      <p class="subtitle">Make your list here, then scan the QR code to carry the exact same list onto your phone.</p>
+    </header>
+
+    <section class="card" aria-label="My list">
+      <div class="title-row">
+        <input type="text" id="list-title" class="list-title-input" value="My List" aria-label="List title">
+        <span class="count-pill" id="count-pill">0 items</span>
+      </div>
+
+      <form class="add-form" id="add-form">
+        <input type="text" id="item-input" placeholder="Add an item (e.g. Milk, Chargers, Laundry)..." autocomplete="off">
+        <button type="submit" class="btn btn-primary">Add</button>
+      </form>
+
+      <ul class="item-list" id="item-list"></ul>
+
+      <button type="button" class="btn btn-primary btn-send" id="send-btn">
+        Send to my phone (QR Code)
+      </button>
+
+      <div class="footer-actions">
+        <button type="button" class="text-btn" id="clear-done-btn">Clear checked</button>
+        <button type="button" class="text-btn" id="clear-all-btn">Clear all items</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- QR Share Modal -->
+  <div class="modal-backdrop" id="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+    <div class="modal">
+      <h2 id="qr-modal-title">Scan with your phone</h2>
+      <p>Point your phone camera at this QR code to open this list right on your phone.</p>
+      <div class="qr-box" id="qr-box"></div>
+      <input type="text" id="share-url-input" class="share-url-preview" readonly aria-label="Shareable link">
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="copy-link-btn">Copy Link</button>
+        <button type="button" class="btn" id="close-qr-btn">Done</button>
+      </div>
+      <div class="status-note" id="copy-status"></div>
+    </div>
+  </div>
+
+  <!-- Incoming Shared List Prompt Modal -->
+  <div class="modal-backdrop" id="import-modal" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+    <div class="modal">
+      <h2 id="import-modal-title">Add these to your list?</h2>
+      <p id="import-desc">A shared list was found in this link.</p>
+      <div class="import-preview" id="import-preview"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="confirm-import-btn">Add to my list</button>
+        <button type="button" class="btn" id="cancel-import-btn">No thanks</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "pocket_list_data_v1";
+
+    const listTitleEl = document.getElementById("list-title");
+    const countPillEl = document.getElementById("count-pill");
+    const addForm = document.getElementById("add-form");
+    const itemInput = document.getElementById("item-input");
+    const itemListEl = document.getElementById("item-list");
+    const sendBtn = document.getElementById("send-btn");
+    const clearDoneBtn = document.getElementById("clear-done-btn");
+    const clearAllBtn = document.getElementById("clear-all-btn");
+
+    const qrModal = document.getElementById("qr-modal");
+    const qrBox = document.getElementById("qr-box");
+    const shareUrlInput = document.getElementById("share-url-input");
+    const copyLinkBtn = document.getElementById("copy-link-btn");
+    const closeQrBtn = document.getElementById("close-qr-btn");
+    const copyStatus = document.getElementById("copy-status");
+
+    const importModal = document.getElementById("import-modal");
+    const importDesc = document.getElementById("import-desc");
+    const importPreview = document.getElementById("import-preview");
+    const confirmImportBtn = document.getElementById("confirm-import-btn");
+    const cancelImportBtn = document.getElementById("cancel-import-btn");
+
+    let listData = loadList();
+    let pendingImport = null;
+
+    function loadList() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.items)) {
+            return {
+              title: parsed.title || "My List",
+              items: parsed.items
+            };
+          }
+        }
+      } catch (e) {
+        // Fallback to empty list
+      }
+      return { title: "My List", items: [] };
+    }
+
+    function saveList() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(listData));
+    }
+
+    function renderList() {
+      listTitleEl.value = listData.title;
+      const total = listData.items.length;
+      countPillEl.textContent = `${total} ${total === 1 ? "item" : "items"}`;
+      sendBtn.disabled = total === 0;
+
+      itemListEl.innerHTML = "";
+      if (total === 0) {
+        itemListEl.innerHTML = `<li class="empty-state">Your list is empty. Add your first item above!</li>`;
+        return;
+      }
+
+      listData.items.forEach((item, index) => {
+        const li = document.createElement("li");
+        li.className = "list-item" + (item.done ? " done" : "");
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = Boolean(item.done);
+        checkbox.addEventListener("change", () => {
+          listData.items[index].done = checkbox.checked;
+          saveList();
+          renderList();
+        });
+
+        const span = document.createElement("span");
+        span.className = "item-text";
+        span.textContent = item.text;
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "delete-btn";
+        delBtn.setAttribute("aria-label", `Remove ${item.text}`);
+        delBtn.textContent = "×";
+        delBtn.addEventListener("click", () => {
+          listData.items.splice(index, 1);
+          saveList();
+          renderList();
+        });
+
+        li.appendChild(checkbox);
+        li.appendChild(span);
+        li.appendChild(delBtn);
+        itemListEl.appendChild(li);
+      });
+    }
+
+    // Encode/decode helpers that safely handle emojis and special characters
+    function encodeListToUrl(data) {
+      const json = JSON.stringify(data);
+      const bytes = new TextEncoder().encode(json);
+      let binary = "";
+      bytes.forEach((b) => {
+        binary += String.fromCharCode(b);
+      });
+      const base64 = btoa(binary)
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_")
+        .replace(/=+$/, "");
+      const url = new URL(window.location.href);
+      url.search = "";
+      url.searchParams.set("list", base64);
+      return url.toString();
+    }
+
+    function decodeListFromParam(encoded) {
+      let base64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
+      while (base64.length % 4) base64 += "=";
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      const json = new TextDecoder().decode(bytes);
+      const parsed = JSON.parse(json);
+      if (parsed && Array.isArray(parsed.items)) {
+        return parsed;
+      }
+      return null;
+    }
+
+    function clearQueryParam() {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("list");
+      window.history.replaceState({}, "", url.toString());
+    }
+
+    // Check if the page was opened via a shared QR link
+    function checkIncomingSharedList() {
+      const params = new URLSearchParams(window.location.search);
+      const encoded = params.get("list");
+      if (!encoded) return;
+
+      try {
+        const incoming = decodeListFromParam(encoded);
+        if (!incoming || incoming.items.length === 0) return;
+
+        pendingImport = incoming;
+        importDesc.textContent = `"${incoming.title || "Shared List"}" has ${incoming.items.length} ${incoming.items.length === 1 ? "item" : "items"}. Do you want to add them to your list?`;
+
+        const ul = document.createElement("ul");
+        incoming.items.forEach((item) => {
+          const li = document.createElement("li");
+          li.textContent = item.text;
+          ul.appendChild(li);
+        });
+        importPreview.innerHTML = "";
+        importPreview.appendChild(ul);
+        importModal.classList.add("open");
+      } catch (e) {
+        // Ignore invalid shared links
+      }
+    }
+
+    // Events
+    listTitleEl.addEventListener("input", () => {
+      listData.title = listTitleEl.value.trim() || "My List";
+      saveList();
+    });
+
+    addForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = itemInput.value.trim();
+      if (!text) return;
+      listData.items.push({ text, done: false });
+      itemInput.value = "";
+      saveList();
+      renderList();
+      itemInput.focus();
+    });
+
+    clearDoneBtn.addEventListener("click", () => {
+      listData.items = listData.items.filter((item) => !item.done);
+      saveList();
+      renderList();
+    });
+
+    clearAllBtn.addEventListener("click", () => {
+      if (listData.items.length === 0) return;
+      listData.items = [];
+      saveList();
+      renderList();
+    });
+
+    sendBtn.addEventListener("click", () => {
+      const shareUrl = encodeListToUrl(listData);
+      shareUrlInput.value = shareUrl;
+      copyStatus.textContent = "";
+      qrBox.innerHTML = "";
+      new QRCode(qrBox, {
+        text: shareUrl,
+        width: 210,
+        height: 210,
+        colorDark: "#171717",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+      qrModal.classList.add("open");
+    });
+
+    closeQrBtn.addEventListener("click", () => {
+      qrModal.classList.remove("open");
+    });
+
+    copyLinkBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(shareUrlInput.value);
+        copyStatus.textContent = "Link copied!";
+      } catch (e) {
+        shareUrlInput.select();
+        document.execCommand("copy");
+        copyStatus.textContent = "Link copied!";
+      }
+    });
+
+    confirmImportBtn.addEventListener("click", () => {
+      if (pendingImport) {
+        if (listData.items.length === 0 && pendingImport.title) {
+          listData.title = pendingImport.title;
+        }
+        listData.items = listData.items.concat(pendingImport.items);
+        saveList();
+        renderList();
+      }
+      pendingImport = null;
+      importModal.classList.remove("open");
+      clearQueryParam();
+    });
+
+    cancelImportBtn.addEventListener("click", () => {
+      pendingImport = null;
+      importModal.classList.remove("open");
+      clearQueryParam();
+    });
+
+    renderList();
+    checkIncomingSharedList();
+  </script>
+</body>
+</html>
