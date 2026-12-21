@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chloe's Coffee Shop — Idle Clicker</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #f4f0e8;
+      --card: #ffffff;
+      --ink: #231914;
+      --muted: #6b5d54;
+      --espresso: #3b261c;
+      --espresso-dark: #281912;
+      --caramel: #b66e3a;
+      --caramel-soft: #f6ebe1;
+      --caramel-border: #dfbfa6;
+      --sage: #2f6f5e;
+      --sage-soft: #e6f2ed;
+      --border: #dcd4c9;
+      --danger: #b83b34;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 36px 18px 68px;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: clamp(2rem, 5vw, 2.65rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+
+    .subtitle {
+      margin: 0 auto;
+      font-size: 0.95rem;
+      color: var(--muted);
+      max-width: 480px;
+    }
+
+    /* Two-column game layout */
+    .game-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 700px) {
+      .game-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 5px 5px 0 var(--espresso);
+    }
+
+    /* Left Panel: Register & Brew Button */
+    .cash-display {
+      text-align: center;
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+      border-bottom: 1.5px solid var(--border);
+    }
+
+    .cash-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .cash-amount {
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: clamp(2.1rem, 5vw, 2.75rem);
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+
+    .rate-pill {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--sage-soft);
+      color: var(--sage);
+      border: 1.5px solid #b5d1c7;
+    }
+
+    .brew-stage {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      padding: 12px 0 18px;
+    }
+
+    .brew-btn {
+      width: 100%;
+      max-width: 240px;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      border: 4px solid var(--ink);
+      background-color: var(--espresso);
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 18px;
+      box-shadow: 0 8px 0 var(--espresso-dark);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+      user-select: none;
+    }
+
+    .brew-btn:hover {
+      background-color: #493024;
+    }
+
+    .brew-btn:active {
+      transform: translateY(5px);
+      box-shadow: 0 3px 0 var(--espresso-dark);
+    }
+
+    .brew-title {
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .brew-sub {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #ead7c5;
+    }
+
+    .float-plus {
+      position: absolute;
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--caramel);
+      pointer-events: none;
+      animation: floatUp 0.65s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -48px);
+      }
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .stat-box {
+      background: #faf7f2;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .stat-box-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .stat-box-value {
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    /* Right Panel: Helpers & Upgrades */
+    .panel-title {
+      margin: 0 0 14px;
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .shop-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .upgrade-card {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: #faf7f2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .upgrade-card.affordable {
+      background: #ffffff;
+      border-color: var(--caramel);
+    }
+
+    .upgrade-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .upgrade-name-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .upgrade-name {
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .upgrade-owned {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--caramel);
+      background: var(--caramel-soft);
+      border: 1px solid var(--caramel-border);
+      border-radius: 999px;
+      padding: 1px 8px;
+    }
+
+    .upgrade-desc {
+      margin: 2px 0 4px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .upgrade-rate {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--sage);
+    }
+
+    .buy-btn {
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 2px solid var(--ink);
+      background-color: var(--caramel);
+      color: #ffffff;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .buy-btn:hover:not(:disabled) {
+      background-color: #9f5d2d;
+      transform: translateY(-1px);
+    }
+
+    .buy-btn:disabled {
+      background-color: #e4ddd3;
+      border-color: #bfb5a8;
+      color: #7d7268;
+      cursor: not-allowed;
+    }
+
+    /* Footer Bar */
+    .footer-bar {
+      margin-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .reset-btn {
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1.5px solid #dfc1be;
+      background: #ffffff;
+      color: var(--danger);
+      cursor: pointer;
+    }
+
+    .reset-btn:hover {
+      background: #fce8e6;
+      border-color: var(--danger);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>Chloe's Coffee Shop</h1>
+      <p class="subtitle">Brew and sell cups to earn cash, then hire staff and upgrade the shop so it earns for you.</p>
+    </header>
+
+    <div class="game-grid">
+      <!-- Left: Counter & Main Brew Button -->
+      <section class="panel" aria-label="Coffee counter">
+        <div class="cash-display">
+          <div class="cash-label">Shop Cash</div>
+          <div class="cash-amount" id="cash-amount">$0</div>
+          <div class="rate-pill" id="rate-pill">$0 / sec</div>
+        </div>
+
+        <div class="brew-stage" id="brew-stage">
+          <button type="button" class="brew-btn" id="brew-btn">
+            <span class="brew-title">Brew &amp; Serve Coffee</span>
+            <span class="brew-sub">+$1 per cup</span>
+          </button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-box-label">Cups Sold</div>
+            <div class="stat-box-value" id="cups-sold">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-label">Total Earned</div>
+            <div class="stat-box-value" id="total-earned">$0</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Staff & Upgrades -->
+      <section class="panel" aria-label="Staff and shop upgrades">
+        <h2 class="panel-title">Hire &amp; Upgrade</h2>
+        <div class="shop-list" id="shop-list"></div>
+      </section>
+    </div>
+
+    <div class="footer-bar">
+      <span id="save-status">Progress saves automatically in this browser.</span>
+      <button type="button" class="reset-btn" id="reset-btn">Reset Shop</button>
+    </div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "chloes_coffee_shop_v1";
+
+    const UPGRADES = [
+      {
+        id: "barista",
+        name: "Barista",
+        desc: "Brews and pours cups while you greet regulars.",
+        baseCost: 15,
+        perSec: 1
+      },
+      {
+        id: "cashier",
+        name: "Front Counter Cashier",
+        desc: "Runs the register so the morning line moves faster.",
+        baseCost: 80,
+        perSec: 4
+      },
+      {
+        id: "seating",
+        name: "Cozy Seating",
+        desc: "Upgraded chairs and tables so guests stay and buy more.",
+        baseCost: 300,
+        perSec: 12
+      },
+      {
+        id: "espresso",
+        name: "Commercial Espresso Machine",
+        desc: "High-speed lattes and cappuccinos for the rush hour.",
+        baseCost: 1000,
+        perSec: 35
+      }
+    ];
+
+    function defaultState() {
+      return {
+        cash: 0,
+        totalEarned: 0,
+        cupsSold: 0,
+        owned: {
+          barista: 0,
+          cashier: 0,
+          seating: 0,
+          espresso: 0
+        }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed.cash !== "number") return defaultState();
+        const base = defaultState();
+        return {
+          cash: parsed.cash,
+          totalEarned: typeof parsed.totalEarned === "number" ? parsed.totalEarned : parsed.cash,
+          cupsSold: typeof parsed.cupsSold === "number" ? parsed.cupsSold : 0,
+          owned: {
+            barista: parsed.owned?.barista || 0,
+            cashier: parsed.owned?.cashier || 0,
+            seating: parsed.owned?.seating || 0,
+            espresso: parsed.owned?.espresso || 0
+          }
+        };
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+
+    const cashAmountEl = document.getElementById("cash-amount");
+    const ratePillEl = document.getElementById("rate-pill");
+    const cupsSoldEl = document.getElementById("cups-sold");
+    const totalEarnedEl = document.getElementById("total-earned");
+    const brewStageEl = document.getElementById("brew-stage");
+    const brewBtn = document.getElementById("brew-btn");
+    const shopListEl = document.getElementById("shop-list");
+    const resetBtn = document.getElementById("reset-btn");
+
+    function getUpgradeCost(upgrade) {
+      const count = state.owned[upgrade.id] || 0;
+      return Math.round(upgrade.baseCost * Math.pow(1.18, count));
+    }
+
+    function getIncomePerSecond() {
+      return UPGRADES.reduce((sum, upg) => sum + (state.owned[upg.id] || 0) * upg.perSec, 0);
+    }
+
+    function formatMoney(num) {
+      return "$" + Math.floor(num).toLocaleString();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function renderShop() {
+      shopListEl.innerHTML = "";
+      UPGRADES.forEach((upg) => {
+        const count = state.owned[upg.id] || 0;
+        const cost = getUpgradeCost(upg);
+        const canAfford = state.cash >= cost;
+
+        const card = document.createElement("div");
+        card.className = "upgrade-card" + (canAfford ? " affordable" : "");
+
+        const info = document.createElement("div");
+        info.className = "upgrade-info";
+
+        const nameRow = document.createElement("div");
+        nameRow.className = "upgrade-name-row";
+
+        const name = document.createElement("span");
+        name.className = "upgrade-name";
+        name.textContent = upg.name;
+
+        const owned = document.createElement("span");
+        owned.className = "upgrade-owned";
+        owned.textContent = `Owned: ${count}`;
+
+        nameRow.appendChild(name);
+        nameRow.appendChild(owned);
+
+        const desc = document.createElement("p");
+        desc.className = "upgrade-desc";
+        desc.textContent = upg.desc;
+
+        const rate = document.createElement("div");
+        rate.className = "upgrade-rate";
+        rate.textContent = `+$${upg.perSec} / sec each`;
+
+        info.appendChild(nameRow);
+        info.appendChild(desc);
+        info.appendChild(rate);
+
+        const buyBtn = document.createElement("button");
+        buyBtn.type = "button";
+        buyBtn.className = "buy-btn";
+        buyBtn.disabled = !canAfford;
+        buyBtn.textContent = `Buy ${formatMoney(cost)}`;
+        buyBtn.addEventListener("click", () => buyUpgrade(upg.id));
+
+        card.appendChild(info);
+        card.appendChild(buyBtn);
+        shopListEl.appendChild(card);
+      });
+    }
+
+    function updateDisplay() {
+      cashAmountEl.textContent = formatMoney(state.cash);
+      ratePillEl.textContent = `$${getIncomePerSecond().toLocaleString()} / sec`;
+      cupsSoldEl.textContent = Math.floor(state.cupsSold).toLocaleString();
+      totalEarnedEl.textContent = formatMoney(state.totalEarned);
+
+      const cards = shopListEl.querySelectorAll(".upgrade-card");
+      UPGRADES.forEach((upg, index) => {
+        const card = cards[index];
+        if (!card) return;
+        const cost = getUpgradeCost(upg);
+        const canAfford = state.cash >= cost;
+        card.classList.toggle("affordable", canAfford);
+        const btn = card.querySelector(".buy-btn");
+        if (btn) {
+          btn.disabled = !canAfford;
+          btn.textContent = `Buy ${formatMoney(cost)}`;
+        }
+      });
+    }
+
+    function spawnFloatText(text) {
+      const el = document.createElement("span");
+      el.className = "float-plus";
+      el.textContent = text;
+      const offsetX = 50 + (Math.random() - 0.5) * 24;
+      el.style.left = `${offsetX}%`;
+      el.style.top = "36%";
+      brewStageEl.appendChild(el);
+      setTimeout(() => el.remove(), 650);
+    }
+
+    function buyUpgrade(id) {
+      const upg = UPGRADES.find((u) => u.id === id);
+      if (!upg) return;
+      const cost = getUpgradeCost(upg);
+      if (state.cash < cost) return;
+
+      state.cash -= cost;
+      state.owned[id] = (state.owned[id] || 0) + 1;
+      saveState();
+      renderShop();
+      updateDisplay();
+    }
+
+    brewBtn.addEventListener("click", () => {
+      state.cash += 1;
+      state.totalEarned += 1;
+      state.cupsSold += 1;
+      spawnFloatText("+$1");
+      saveState();
+      updateDisplay();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      if (!confirm("Reset Chloe's Coffee Shop and start over from $0?")) return;
+      state = defaultState();
+      saveState();
+      renderShop();
+      updateDisplay();
+    });
+
+    // Passive income tick (updates smoothly every 0.5 seconds)
+    setInterval(() => {
+      const perSec = getIncomePerSecond();
+      if (perSec > 0) {
+        const earned = perSec * 0.5;
+        state.cash += earned;
+        state.totalEarned += earned;
+        state.cupsSold += earned;
+        saveState();
+        updateDisplay();
+      }
+    }, 500);
+
+    // Initial render
+    renderShop();
+    updateDisplay();
+  </script>
+</body>
+</html>
