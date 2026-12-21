@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invitation</title>
+
+  <!-- No external JavaScript libraries needed. Uses the browser's built-in URLSearchParams API. -->
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #f4f2ec;
+      --card: #ffffff;
+      --surface: #f7f6f2;
+      --ink: #111111;
+      --muted: #62605a;
+      --accent: #2f6f5e;
+      --accent-dark: #235749;
+      --border: #dddad0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px 60px;
+      gap: 24px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ticket-style modern invite card */
+    .invite-card {
+      width: 100%;
+      max-width: 540px;
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 8px 8px 0 var(--ink);
+    }
+
+    .card-top {
+      background-color: var(--ink);
+      color: #ffffff;
+      padding: 28px 34px 26px;
+      text-align: left;
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: rgba(255, 255, 255, 0.68);
+      margin-bottom: 14px;
+    }
+
+    .meta-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background-color: var(--accent);
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: clamp(1.85rem, 4.5vw, 2.35rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      color: #ffffff;
+    }
+
+    .card-body {
+      padding: 28px 34px 32px;
+      text-align: left;
+    }
+
+    .event-label {
+      margin: 0;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+    }
+
+    .event-title {
+      margin: 6px 0 24px;
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: clamp(1.35rem, 3.2vw, 1.7rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      min-height: 1.3em;
+    }
+
+    .event-title.empty {
+      color: #a19e96;
+    }
+
+    .ticket-divider {
+      border: none;
+      border-top: 2px dashed var(--border);
+      margin: 0 0 22px;
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .detail-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+    }
+
+    .detail-box.full {
+      grid-column: 1 / -1;
+    }
+
+    .detail-key {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .detail-val {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--ink);
+      min-height: 1.2em;
+    }
+
+    .detail-val.empty {
+      color: #a19e96;
+      font-weight: 400;
+    }
+
+    .note {
+      margin: 22px 0 0;
+      padding: 14px 16px;
+      background: #edf4f1;
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+
+    /* Clean, matching editor */
+    .editor-card {
+      width: 100%;
+      max-width: 540px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 26px 28px;
+    }
+
+    .editor-title {
+      margin: 0 0 16px;
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+    }
+
+    .editor-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .card-top,
+      .card-body {
+        padding-left: 22px;
+        padding-right: 22px;
+      }
+      .editor-card {
+        padding: 22px 20px;
+      }
+      .editor-grid,
+      .details-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbc7bc;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.88rem;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .field input::placeholder {
+      color: #a19e96;
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+
+    .editor-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn {
+      flex: 1;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #ffffff;
+      border: 1px solid var(--accent);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-dark);
+      border-color: var(--accent-dark);
+    }
+
+    .btn-secondary {
+      background-color: #ffffff;
+      color: var(--ink);
+      border: 1px solid var(--ink);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--surface);
+    }
+
+    #link-output-wrap {
+      display: none;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border);
+    }
+
+    #link-output-wrap.visible {
+      display: block;
+    }
+
+    #link-output-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    #link-output {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+    }
+
+    #status-msg {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--muted);
+      min-height: 1.1em;
+    }
+  </style>
+</head>
+<body>
+  <main class="invite-card">
+    <div class="card-top">
+      <div class="card-meta">
+        <span><span class="meta-dot"></span>Save the date</span>
+      </div>
+      <h1 id="headline">You're invited.</h1>
+    </div>
+
+    <div class="card-body">
+      <p class="event-label">To</p>
+      <h2 class="event-title empty" id="event-name">Event title</h2>
+
+      <hr class="ticket-divider">
+
+      <div class="details-grid">
+        <div class="detail-box">
+          <div class="detail-key">Date</div>
+          <div class="detail-val empty" id="event-date">Add a date</div>
+        </div>
+        <div class="detail-box">
+          <div class="detail-key">Time</div>
+          <div class="detail-val empty" id="event-time">Add a time</div>
+        </div>
+        <div class="detail-box full">
+          <div class="detail-key">Location</div>
+          <div class="detail-val empty" id="event-where">Add a location</div>
+        </div>
+      </div>
+
+      <p class="note" id="event-note" style="display:none;"></p>
+    </div>
+  </main>
+
+  <section class="editor-card" aria-label="Customize Invitation">
+    <h3 class="editor-title">Edit details</h3>
+    <div class="editor-grid">
+      <div class="field">
+        <label for="in-to">Guest name</label>
+        <input id="in-to" type="text" placeholder="Sam">
+      </div>
+      <div class="field">
+        <label for="in-event">To (event)</label>
+        <input id="in-event" type="text" placeholder="Dinner, birthday, drinks...">
+      </div>
+      <div class="field">
+        <label for="in-date">Date</label>
+        <input id="in-date" type="text" placeholder="Saturday, Dec 26">
+      </div>
+      <div class="field">
+        <label for="in-time">Time</label>
+        <input id="in-time" type="text" placeholder="7:00 PM">
+      </div>
+      <div class="field full">
+        <label for="in-where">Location</label>
+        <input id="in-where" type="text" placeholder="Street address or venue">
+      </div>
+      <div class="field full">
+        <label for="in-note">Note (optional)</label>
+        <input id="in-note" type="text" placeholder="Any extra details">
+      </div>
+    </div>
+
+    <div class="editor-actions">
+      <button type="button" class="btn btn-primary" id="save-btn">Save &amp; get link</button>
+      <button type="button" class="btn btn-secondary" id="copy-btn">Copy link</button>
+    </div>
+
+    <div id="link-output-wrap">
+      <div id="link-output-label">Shareable link</div>
+      <input type="text" id="link-output" readonly>
+      <div id="status-msg" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+
+    const headlineEl = document.getElementById('headline');
+    const eventEl = document.getElementById('event-name');
+    const dateEl = document.getElementById('event-date');
+    const timeEl = document.getElementById('event-time');
+    const whereEl = document.getElementById('event-where');
+    const noteEl = document.getElementById('event-note');
+
+    const inTo = document.getElementById('in-to');
+    const inEvent = document.getElementById('in-event');
+    const inDate = document.getElementById('in-date');
+    const inTime = document.getElementById('in-time');
+    const inWhere = document.getElementById('in-where');
+    const inNote = document.getElementById('in-note');
+
+    const saveBtn = document.getElementById('save-btn');
+    const copyBtn = document.getElementById('copy-btn');
+    const linkOutputWrap = document.getElementById('link-output-wrap');
+    const linkOutput = document.getElementById('link-output');
+    const statusMsg = document.getElementById('status-msg');
+
+    function setField(el, value, fallback) {
+      if (value) {
+        el.textContent = value;
+        el.classList.remove('empty');
+      } else {
+        el.textContent = fallback;
+        el.classList.add('empty');
+      }
+    }
+
+    function renderInvite(data) {
+      if (data.to) {
+        headlineEl.textContent = `${data.to}, you're invited.`;
+        document.title = `${data.to}, you're invited.`;
+      } else {
+        headlineEl.textContent = "You're invited.";
+        document.title = "You're invited.";
+      }
+
+      setField(eventEl, data.event, 'Event title');
+      setField(dateEl, data.date, 'Add a date');
+      setField(timeEl, data.time, 'Add a time');
+      setField(whereEl, data.where, 'Add a location');
+
+      if (data.note) {
+        noteEl.textContent = data.note;
+        noteEl.style.display = 'block';
+      } else {
+        noteEl.textContent = '';
+        noteEl.style.display = 'none';
+      }
+    }
+
+    function getFormData() {
+      return {
+        to: inTo.value.trim(),
+        event: inEvent.value.trim(),
+        date: inDate.value.trim(),
+        time: inTime.value.trim(),
+        where: inWhere.value.trim(),
+        note: inNote.value.trim()
+      };
+    }
+
+    function buildUrl(data) {
+      const nextParams = new URLSearchParams();
+      if (data.to) nextParams.set('to', data.to);
+      if (data.event) nextParams.set('event', data.event);
+      if (data.date) nextParams.set('date', data.date);
+      if (data.time) nextParams.set('time', data.time);
+      if (data.where) nextParams.set('where', data.where);
+      if (data.note) nextParams.set('note', data.note);
+
+      const base = `${window.location.origin}${window.location.pathname}`;
+      const query = nextParams.toString();
+      return query ? `${base}?${query}` : base;
+    }
+
+    const initialData = {
+      to: (params.get('to') || '').trim(),
+      event: (params.get('event') || '').trim(),
+      date: (params.get('date') || '').trim(),
+      time: (params.get('time') || '').trim(),
+      where: (params.get('where') || '').trim(),
+      note: (params.get('note') || '').trim()
+    };
+
+    inTo.value = initialData.to;
+    inEvent.value = initialData.event;
+    inDate.value = initialData.date;
+    inTime.value = initialData.time;
+    inWhere.value = initialData.where;
+    inNote.value = initialData.note;
+    renderInvite(initialData);
+
+    saveBtn.addEventListener('click', () => {
+      const data = getFormData();
+      renderInvite(data);
+      const url = buildUrl(data);
+      window.history.replaceState({}, '', url);
+      linkOutput.value = url;
+      linkOutputWrap.classList.add('visible');
+      statusMsg.textContent = 'Saved. Your link is ready to share.';
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      const data = getFormData();
+      renderInvite(data);
+      const url = buildUrl(data);
+      window.history.replaceState({}, '', url);
+      linkOutput.value = url;
+      linkOutputWrap.classList.add('visible');
+      try {
+        await navigator.clipboard.writeText(url);
+        statusMsg.textContent = 'Copied to clipboard.';
+      } catch {
+        linkOutput.select();
+        statusMsg.textContent = 'Highlight and copy the link above.';
+      }
+    });
+  </script>
+</body>
+</html>
