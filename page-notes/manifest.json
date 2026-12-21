@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Page Stats & Notes",
+  "version": "1.0",
+  "description": "A side panel that counts page stats, flags missing alt text, and saves persistent notes per page.",
+  "permissions": ["sidePanel", "tabs", "scripting", "storage", "activeTab"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Open Page Stats & Notes"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  }
+}
