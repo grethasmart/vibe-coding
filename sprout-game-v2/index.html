@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gretha Smart — Vibe Coding Portfolio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Sprout Catcher V2 — Gretha Smart</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,14 +11,17 @@
 
   <style>
     :root {
-      --bg: #f4f2ec;
+      --bg: #f3f1ea;
       --card: #ffffff;
-      --ink: #111111;
-      --muted: #5a5852;
+      --ink: #1b2622;
+      --muted: #5a6963;
       --sage: #2f6f5e;
-      --sage-soft: #e9f2ef;
-      --sage-border: #b8d3cb;
-      --border: #dddad0;
+      --sage-dark: #235447;
+      --sage-soft: #e6f2ed;
+      --terracotta: #b66e3a;
+      --border: #dcd8cd;
+      --soil: #5c4033;
+      --sky: #faf9f5;
     }
 
     * {
@@ -27,488 +30,472 @@
 
     body {
       margin: 0;
-      padding: 36px 20px 64px;
+      padding: 28px 16px 56px;
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: var(--bg);
       color: var(--ink);
-      line-height: 1.6;
+      min-height: 100vh;
+      line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
 
     .container {
       width: 100%;
-      max-width: 860px;
+      max-width: 660px;
       margin: 0 auto;
     }
 
-    /* Hero / First Screen */
-    .hero {
-      margin-bottom: 40px;
-      padding-bottom: 28px;
-      border-bottom: 2px solid var(--ink);
-    }
-
-    .eyebrow {
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--sage);
-      margin-bottom: 8px;
+    .header {
+      text-align: center;
+      margin-bottom: 16px;
     }
 
     h1 {
-      margin: 0 0 10px;
+      margin: 0 0 4px;
       font-family: 'Poppins', system-ui, sans-serif;
-      font-size: clamp(2rem, 5vw, 2.8rem);
+      font-size: clamp(1.85rem, 5vw, 2.35rem);
       font-weight: 700;
       letter-spacing: -0.03em;
-      line-height: 1.1;
     }
 
-    .tagline {
-      margin: 0;
-      font-size: 1.1rem;
+    .subtitle {
+      margin: 0 auto;
+      font-size: 0.92rem;
       color: var(--muted);
-      max-width: 660px;
     }
 
-    .built-note {
-      margin: 16px 0 0;
-      display: inline-block;
-      padding: 8px 14px;
-      background: var(--sage-soft);
-      border: 1.5px solid var(--sage-border);
-      border-radius: 8px;
-      font-size: 0.86rem;
-      color: var(--sage);
-      font-weight: 500;
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
     }
 
-    h2 {
-      font-family: 'Poppins', system-ui, sans-serif;
-      font-size: 1.4rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin: 44px 0 18px;
-      color: var(--ink);
-    }
-
-    /* Featured App Cards */
-    .app-card {
+    .hud-box {
       background: var(--card);
       border: 2px solid var(--ink);
-      border-radius: 14px;
-      padding: 24px;
-      margin-bottom: 28px;
-      box-shadow: 5px 5px 0 var(--ink);
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: center;
     }
 
-    .app-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .app-title {
-      margin: 0;
-      font-family: 'Poppins', system-ui, sans-serif;
-      font-size: 1.25rem;
-      font-weight: 700;
-    }
-
-    .app-link {
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--sage);
-      text-decoration: none;
-      border-bottom: 2px solid var(--sage);
-      padding-bottom: 1px;
-    }
-
-    .app-link:hover {
-      color: var(--ink);
-      border-color: var(--ink);
-    }
-
-    .app-screenshot {
-      width: 100%;
-      height: auto;
-      display: block;
-      border-radius: 10px;
-      border: 1.5px solid var(--border);
-      margin-bottom: 18px;
-      background: #eceae2;
-    }
-
-    .story-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-
-    @media (max-width: 600px) {
-      .story-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .story-box {
-      background: #faf9f6;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px 14px;
-    }
-
-    .story-label {
+    .hud-label {
       font-size: 0.7rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: var(--sage);
-      margin-bottom: 4px;
+      color: var(--muted);
     }
 
-    .story-box p {
-      margin: 0;
-      font-size: 0.9rem;
+    .hud-value {
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
       color: var(--ink);
     }
 
-    /* Reflection */
-    .reflection-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
+    .hud-value.sage {
+      color: var(--sage);
     }
 
-    @media (max-width: 600px) {
-      .reflection-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .reflection-card {
+    .stage-card {
+      position: relative;
       background: var(--card);
-      border: 1.5px solid var(--sage-border);
-      border-top: 4px solid var(--sage);
-      border-radius: 12px;
-      padding: 18px;
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 6px 6px 0 var(--sage);
     }
 
-    .reflection-card h3 {
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      background-color: var(--sky);
+      touch-action: none;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background-color: rgba(243, 241, 234, 0.94);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .overlay h2 {
       margin: 0 0 8px;
       font-family: 'Poppins', system-ui, sans-serif;
-      font-size: 1rem;
+      font-size: 1.65rem;
+      font-weight: 700;
+    }
+
+    .overlay p {
+      margin: 0 0 18px;
+      font-size: 0.94rem;
+      color: var(--muted);
+      max-width: 380px;
+    }
+
+    .btn {
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 0.95rem;
       font-weight: 600;
-      color: var(--sage);
-    }
-
-    .reflection-card p {
-      margin: 0;
-      font-size: 0.9rem;
-      color: var(--ink);
-    }
-
-    /* Everything Else List */
-    .other-list {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      background: var(--card);
-      border: 1.5px solid var(--border);
+      padding: 11px 26px;
       border-radius: 12px;
-      overflow: hidden;
+      border: 2px solid var(--ink);
+      background-color: var(--sage);
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--sage-dark);
     }
 
-    .other-list li {
+    .btn:hover {
+      background-color: var(--sage-dark);
+    }
+
+    .controls-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
-      padding: 13px 18px;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.92rem;
-    }
-
-    .other-list li:last-child {
-      border-bottom: none;
-    }
-
-    .other-list a {
-      font-weight: 600;
-      color: var(--ink);
-      text-decoration: none;
-    }
-
-    .other-list a:hover {
-      color: var(--sage);
-      text-decoration: underline;
-    }
-
-    .other-desc {
-      color: var(--muted);
-      font-size: 0.85rem;
-    }
-
-    .footer {
-      margin-top: 40px;
-      padding-top: 18px;
-      border-top: 1px solid var(--border);
+      gap: 10px;
+      margin-top: 12px;
       font-size: 0.82rem;
       color: var(--muted);
-      text-align: center;
+    }
+
+    .touch-controls {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (hover: none) and (pointer: coarse), (max-width: 640px) {
+      .touch-controls {
+        display: grid;
+      }
+    }
+
+    .touch-btn {
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 14px;
+      border-radius: 12px;
+      border: 2px solid var(--ink);
+      background-color: #ffffff;
+      color: var(--ink);
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .touch-btn:active {
+      background-color: var(--sage-soft);
     }
   </style>
 </head>
 <body>
   <main class="container">
-    <header class="hero">
-      <div class="eyebrow">Vibe Coding Portfolio &bull; Fall 2026</div>
-      <h1>Gretha Smart</h1>
-      <p class="tagline">Web &amp; Mobile Development student building clean, practical web apps and browser tools.</p>
-      <p class="built-note">How these were built: I described each app and its design choices, an AI wrote the code, and I tested, edited, and fixed what broke.</p>
+    <header class="header">
+      <h1>Sprout Catcher V2</h1>
+      <p class="subtitle">Catch falling sprouts before they miss the planter. Your best score saves automatically in this browser.</p>
     </header>
 
-    <section aria-labelledby="featured-heading">
-      <h2 id="featured-heading">Featured Apps</h2>
-
-      <!-- Featured 1: Tropical New Tab Start Page -->
-      <article class="app-card">
-        <div class="app-header">
-          <h3 class="app-title">Tropical New Tab Start Page</h3>
-          <a class="app-link" href="https://grethasmart.github.io/vibe-coding/new-tab/">Open live app &rarr;</a>
-        </div>
-        <img class="app-screenshot" src="images/new-tab.png" alt="Tropical New Tab Start Page showing the clock, Google search bar, and custom logo tiles for FLCC Self-Service, Google, Target, and Amazon.">
-        <div class="story-grid">
-          <div class="story-box">
-            <div class="story-label">The Problem</div>
-            <p>Chrome's default new tab felt plain and didn't give me quick access to the four sites I open every day for school and errands.</p>
-          </div>
-          <div class="story-box">
-            <div class="story-label">How I Asked For It</div>
-            <p>I asked for a custom start page with a Google search bar, a live clock, editable quick links saved in localStorage, and an illustrated tropical background with real site logos.</p>
-          </div>
-          <div class="story-box">
-            <div class="story-label">What Broke</div>
-            <p>At first it only changed my startup page instead of opening whenever I clicked to open a new tab.</p>
-          </div>
-          <div class="story-box">
-            <div class="story-label">What I Changed</div>
-            <p>I added a New Tab Redirect extension and pointed it at my GitHub Pages URL so every new tab loads my custom page automatically.</p>
-          </div>
-        </div>
-      </article>
-
-      <!-- Featured 2: ADA Compliant Word Game -->
-      <article class="app-card">
-        <div class="app-header">
-          <h3 class="app-title">Word Game (ADA Compliant)</h3>
-          <a class="app-link" href="https://grethasmart.github.io/vibe-coding/word-game/">Open live app &rarr;</a>
-        </div>
-        <img class="app-screenshot" src="images/word-game.png" alt="ADA compliant Word Game showing color-coded letter tiles and keyboard-accessible controls.">
-        <div class="story-grid">
-          <div class="story-box">
-            <div class="story-label">The Problem</div>
-            <p>Many casual word games rely only on color cues, making them difficult to play for people using screen readers or keyboards.</p>
-          </div>
-          <div class="story-box">
-            <div class="story-label">How I Asked For It</div>
-            <p>I asked for a clean word guessing game built with accessibility in mind so anyone could play using keyboard navigation and clear feedback.</p>
-          </div>
-          <div class="story-box">
-            <div class="story-label">What Broke</div>
-            <p>I tested to make sure players could easily use keys and arrows to easily navigate the game</p>
-          </div>
-          <div class="story-box">
-            <div class="story-label">What I Changed</div>
-            <p>I added a voice option so that anyone with visual impairment could receive an audio prompt for each action</p>
-          </div>
-        </div>
-      </article>
-
-      <!-- Featured 3: NYC Adventure Game -->
-      <article class="app-card">
-        <div class="app-header">
-          <h3 class="app-title">Adventure Game (NYC)</h3>
-          <a class="app-link" href="https://grethasmart.github.io/vibe-coding/adventure/">Open live app &rarr;</a>
-        </div>
-        <img class="app-screenshot" src="images/adventure.png" alt="NYC Adventure Game screen showing the story prompt and interactive choice buttons.">
-        <div class="story-grid">
-          <div class="story-box">
-            <div class="story-label">The Problem</div>
-            <p>I wanted to build a fun, interactive story set in New York City where the player's choices change what happens next.</p>
-          </div>
-          <div class="story-box">
-            <div class="story-label">How I Asked For It</div>
-            <p>I asked for a branching choose your own-adventure web game set in NYC with clear choices and pages that connect cleanly.</p>
-          </div>
-          <div class="story-box">
-            <div class="story-label">What Broke</div>
-            <p>AI needed alot of assistance with visual consistency and button functionality</p>
-          </div>
-          <div class="story-box">
-            <div class="story-label">What I Changed</div>
-            <p>I simplified some options and  worked with AI to create consistent prompts</p>
-          </div>
-        </div>
-      </article>
-
-      <section aria-labelledby="building-heading">
-      <h2 id="building-heading">What I'm Building Next</h2>
-      <article class="app-card">
-        <div class="app-header">
-          <h3 class="app-title">Smart Semester <span class="wip-badge">Work in Progress</span></h3>
-          <a class="app-link" href="https://grethasmart.github.io/Smart-Semester-Vs1/">Open live preview &rarr;</a>
-        </div>
-        <img class="app-screenshot" style="max-height: 520px; width: auto; max-width: 100%; margin: 0 auto 18px;" src="images/smart-semester.png" alt="Smart Semester college planner app showing Week 15 of 15 for Fall 2026 with color-coded course filters for CSC 253, ENG 113, HPE 164, CSC 145, and SOC 100, overdue assignment cards with Add details and More details links, and Today, Classes, and Semester navigation tabs.">
-        <p style="margin: 0; font-size: 0.95rem; color: var(--ink);">
-          Inspired by what I learned in this class, Smart Semester is a personal project I'm currently building in its own separate GitHub repository (<a href="https://github.com/grethasmart/Smart-Semester-Vs1" style="color: var(--sage); font-weight: 600;">Smart-Semester-Vs1</a>). It lets students upload their class schedule and syllabus, track assignments by course, and add notes, directions, and attachments. It's still a work in progress, and I plan to keep building on it and eventually test it out with my classmates next semester.
-        </p>
-      </article>
-    </section>
-
-    </section>
-
-    <section aria-labelledby="reflection-heading">
-      <h2 id="reflection-heading">What I Learned</h2>
-      <div class="reflection-grid">
-        <div class="reflection-card">
-          <h3>Where I Started</h3>
-          <p>At the start of the semester I wasn't sure how GitHub Pages paths worked or why some folders needed an index.html file while Chrome extensions used manifest.json instead.</p>
-        </div>
-        <div class="reflection-card">
-          <h3>One Moment It Broke</h3>
-          <p>My invite page worked locally on my desktop, but the live GitHub link kept showing the old version until I noticed the trailing slash and browser cache issue.</p>
-        </div>
-        <div class="reflection-card">
-          <h3>How My Prompting Changed</h3>
-          <p>I stopped asking for a generic app and started specifying exact layout, fonts, colors I didn't want, and what each app needed to remember.</p>
-        </div>
-        <div class="reflection-card">
-          <h3>What I Check Now</h3>
-          <p>Now I test the live GitHub link directly, check for missing alt text, and verify that links and saved notes still work after a refresh.</p>
-        </div>
+    <div class="hud" aria-label="Game stats">
+      <div class="hud-box">
+        <div class="hud-label">Score</div>
+        <div class="hud-value" id="hud-score">0</div>
       </div>
-      <div class="reflection-card">
-          <h3>What Surprised Me Most</h3>
-          <p>There are so many features I didn't realize could be built simply in the browser, like combining PDFs, creating interactive spreadsheets, and getting help checking ADA accessibility. It is pretty cool to know that with more practice and an open, creative mind, I can build useful tools like these pretty easily and for free.</p>
-        </div>
-    </section>
+      <div class="hud-box">
+        <div class="hud-label">Best</div>
+        <div class="hud-value sage" id="hud-best">0</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-label">Missed</div>
+        <div class="hud-value" id="hud-missed">0 / 3</div>
+      </div>
+    </div>
 
-    <section aria-labelledby="other-heading">
-      <h2 id="other-heading">Everything Else</h2>
-      <ul class="other-list">
-        <li>
-          <a href="https://grethasmart.github.io/vibe-coding/sprout-game-v2/">Sprout Catcher V2</a>
-          <span class="other-desc">Garden catcher game with saved best score and plant stage</span>
-        </li>
-        <li>
-          <a href="https://grethasmart.github.io/vibe-coding/quiz-2/">Quiz 2</a>
-          <span class="other-desc">4-topic trivia hub with a clean, editable question list</span>
-        </li>
-        <li>
-          <a href="https://grethasmart.github.io/vibe-coding/signature/">Signature</a>
-          <span class="other-desc">Canvas signature pad that downloads a transparent PNG</span>
-        </li>
-        <li>
-          <a href="https://grethasmart.github.io/vibe-coding/meme-maker/">Meme Maker</a>
-          <span class="other-desc">Browser meme generator with templates and EXIF stripping</span>
-        </li>
-        <li>
-          <a href="https://grethasmart.github.io/vibe-coding/photo-booth/">Photo Booth</a>
-          <span class="other-desc">Camera booth with strip layouts and live pixel filters</span>
-        </li>
-        <li>
-          <a href="https://grethasmart.github.io/vibe-coding/qr-scanner/">QR Scanner</a>
-          <span class="other-desc">Safe local QR reader that previews links before opening</span>
-        </li>
-        <li>
-          <a href="https://grethasmart.github.io/vibe-coding/sprout-game/">Sprout Catcher</a>
-          <span class="other-desc">Garden catcher game with a plant that grows as you score</span>
-        </li>
-        <li>
-          <a href="https://grethasmart.github.io/vibe-coding/quiz/">Quiz</a>
-          <span class="other-desc">4-topic trivia hub with themed decks, timer, and confetti</span>
-        </li>
-        <li>
-          <a href="https://grethasmart.github.io/vibe-coding/dashboard/">Spreadsheet Dashboard</a>
-          <span class="other-desc">Interactive charts built from uploaded spreadsheets</span>
-        </li>
-        <li>
-          <a href="https://grethasmart.github.io/vibe-coding/invite/">Query-String Invite Page</a>
-          <span class="other-desc">Personalized invite powered by URL parameters</span>
-        </li>
-        <li>
-          <a href="https://github.com/grethasmart/vibe-coding/tree/main/side-panel">Page Stats &amp; Notes Side Panel</a>
-          <span class="other-desc">Chrome extension for page counts, alt-text checks, and saved notes</span>
-        </li>
-        <li>
-          <a href="https://github.com/grethasmart/vibe-coding/tree/main/quickdraw">Quickdraw Right-Click Extension</a>
-          <span class="other-desc">Chrome context menu for emails and links</span>
-        </li>
-        <li>
-          <a href="https://github.com/grethasmart/vibe-coding/tree/main/word-swap">Wikipedia Word Swapper Extension</a>
-          <span class="other-desc">Content script that swaps words automatically</span>
-        </li>
-        <li>
-          <a href="https://grethasmart.github.io/vibe-coding/qr-code-v1/">QR Code</a>
-          <span class="other-desc">Interactive tool for generating custom scannable QR codes</span>
-        </li>
-        <li>
-          <a href="https://grethasmart.github.io/vibe-coding/Pomodoro/">Pomodoro Timer</a>
-          <span class="other-desc">Focus timer designed for structured work intervals and breaks</span>
-        </li>
-        <li>
-          <a href="https://grethasmart.github.io/vibe-coding/countdown/">Countdown</a>
-          <span class="other-desc">Real-time clock counting down to Halloween</span>
-        </li>
-        <li>
-          <a href="https://grethasmart.github.io/vibe-coding/recipe/">Recipe Card</a>
-          <span class="other-desc">Personal recipe page featuring ingredients, instructions, and cooking notes</span>
-        </li>
-        <li>
-          <a href="https://grethasmart.github.io/vibe-coding/slider/">Slider</a>
-          <span class="other-desc">Interactive Polaroid-style photo gallery with a synchronized slider</span>
-        </li>
-        <li>
-          <a href="https://grethasmart.github.io/vibe-coding/my-page/">My Page</a>
-          <span class="other-desc">Digital scrapbook showcasing a little bit about me</span>
-        </li>
-        <li>
-          <a href="https://grethasmart.github.io/vibe-coding/magic-8ball/">Magic 8-Ball</a>
-          <span class="other-desc">Custom Magic 8-Ball app</span>
-        </li>
-        <li>
-          <a href="https://grethasmart.github.io/vibe-coding/decision-maker/">Decision Maker</a>
-          <span class="other-desc">An app that helps you choose</span>
-        </li>
-        <li>
-          <a href="https://grethasmart.github.io/vibe-coding/decision-maker-2/">Decision Maker 2</a>
-          <span class="other-desc">An app that helps you share decision making</span>
-        </li>
-        <li>
-          <a href="https://grethasmart.github.io/vibe-coding/breathing-buddy/">Breathing Buddy</a>
-          <span class="other-desc">Breathing exercise to create a calm spirit</span>
-        </li>
-        <li>
-          <a href="https://grethasmart.github.io/vibe-coding/sign-up/">Sign Up Sheet</a>
-          <span class="other-desc">Study group sign up sheet</span>
-        </li>
-        <li>
-          <a href="https://grethasmart.github.io/vibe-coding/hello/">Hello</a>
-          <span class="other-desc">First published web page and live repository setup check</span>
-        </li>
-      </ul>
-    </section>
+    <div class="stage-card">
+      <canvas id="game-canvas" width="640" height="420" aria-label="Sprout Catcher V2 game board"></canvas>
 
-    <footer class="footer">
-      &copy; 2026 Gretha Smart &bull; Vibe Coding Portfolio
-    </footer>
+      <div class="overlay" id="start-overlay">
+        <h2>Sprout Catcher V2</h2>
+        <p>Move the planter left and right to catch fresh sprouts. Missing three ends the round.</p>
+        <button type="button" class="btn" id="start-btn">Start Game</button>
+      </div>
+
+      <div class="overlay hidden" id="gameover-overlay">
+        <h2 id="gameover-title">Round Over</h2>
+        <p id="gameover-summary">You caught 0 sprouts.</p>
+        <button type="button" class="btn" id="restart-btn">Play Again</button>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <span>Keyboard: <strong>&larr; / &rarr;</strong> or <strong>A / D</strong> to move &bull; <strong>Drag</strong> on canvas</span>
+      <span>Best score persists with <code>localStorage</code></span>
+    </div>
+
+    <div class="touch-controls" aria-label="Touch controls">
+      <button type="button" class="touch-btn" id="touch-left">&larr; Left</button>
+      <button type="button" class="touch-btn" id="touch-right">Right &rarr;</button>
+    </div>
   </main>
+
+  <script>
+    const STORAGE_KEY = "sprout_catcher_v2_best";
+
+    const canvas = document.getElementById("game-canvas");
+    const ctx = canvas.getContext("2d");
+
+    const hudScore = document.getElementById("hud-score");
+    const hudBest = document.getElementById("hud-best");
+    const hudMissed = document.getElementById("hud-missed");
+
+    const startOverlay = document.getElementById("start-overlay");
+    const gameoverOverlay = document.getElementById("gameover-overlay");
+    const gameoverTitle = document.getElementById("gameover-title");
+    const gameoverSummary = document.getElementById("gameover-summary");
+
+    const startBtn = document.getElementById("start-btn");
+    const restartBtn = document.getElementById("restart-btn");
+    const touchLeft = document.getElementById("touch-left");
+    const touchRight = document.getElementById("touch-right");
+
+    const W = canvas.width;
+    const H = canvas.height;
+    const GROUND_Y = H - 34;
+
+    let bestScore = parseInt(localStorage.getItem(STORAGE_KEY) || "0", 10) || 0;
+    let score = 0;
+    let missed = 0;
+    const MAX_MISSED = 3;
+    let running = false;
+
+    let sprouts = [];
+    let spawnTimer = 0;
+    let lastTime = 0;
+    let rafId = null;
+
+    const player = {
+      w: 84,
+      h: 32,
+      x: W / 2 - 42,
+      y: GROUND_Y - 24,
+      speed: 400
+    };
+
+    const keys = { left: false, right: false };
+
+    function updateHud() {
+      hudScore.textContent = score;
+      hudBest.textContent = bestScore;
+      hudMissed.textContent = `${missed} / ${MAX_MISSED}`;
+    }
+
+    function spawnSprout() {
+      const speed = 135 + Math.min(200, score * 6);
+      sprouts.push({
+        x: 28 + Math.random() * (W - 56),
+        y: -20,
+        r: 13,
+        speed: speed + Math.random() * 40
+      });
+    }
+
+    function drawBackground() {
+      ctx.fillStyle = "#faf9f5";
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = "#e9eee9";
+      ctx.beginPath();
+      ctx.arc(170, GROUND_Y + 40, 175, Math.PI, 0);
+      ctx.arc(500, GROUND_Y + 55, 200, Math.PI, 0);
+      ctx.fill();
+
+      ctx.fillStyle = "#5c4033";
+      ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+
+      ctx.fillStyle = "#2f6f5e";
+      ctx.fillRect(0, GROUND_Y, W, 6);
+    }
+
+    function drawPlayer() {
+      const { x, y, w, h } = player;
+      ctx.fillStyle = "#b66e3a";
+      ctx.strokeStyle = "#1b2622";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + w, y);
+      ctx.lineTo(x + w - 10, y + h);
+      ctx.lineTo(x + 10, y + h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#c9834e";
+      ctx.fillRect(x - 4, y - 6, w + 8, 9);
+      ctx.strokeRect(x - 4, y - 6, w + 8, 9);
+    }
+
+    function drawSprout(s) {
+      ctx.save();
+      ctx.translate(s.x, s.y);
+      ctx.beginPath();
+      ctx.moveTo(0, 10);
+      ctx.lineTo(0, -4);
+      ctx.strokeStyle = "#235447";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = "#2f6f5e";
+      ctx.strokeStyle = "#1b2622";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.ellipse(-7, -5, 8, 5, -0.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.ellipse(7, -5, 8, 5, 0.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function step(timestamp) {
+      if (!running) return;
+      const dt = Math.min(0.05, (timestamp - lastTime) / 1000 || 0.016);
+      lastTime = timestamp;
+
+      if (keys.left) player.x -= player.speed * dt;
+      if (keys.right) player.x += player.speed * dt;
+      player.x = Math.max(6, Math.min(W - player.w - 6, player.x));
+
+      const spawnInterval = Math.max(0.55, 1.15 - score * 0.02);
+      spawnTimer += dt;
+      if (spawnTimer >= spawnInterval) {
+        spawnTimer = 0;
+        spawnSprout();
+      }
+
+      for (let i = sprouts.length - 1; i >= 0; i--) {
+        const s = sprouts[i];
+        s.y += s.speed * dt;
+
+        const hitX = s.x + s.r > player.x && s.x - s.r < player.x + player.w;
+        const hitY = s.y + s.r >= player.y - 4 && s.y - s.r <= player.y + player.h;
+
+        if (hitX && hitY) {
+          score += 1;
+          if (score > bestScore) {
+            bestScore = score;
+            localStorage.setItem(STORAGE_KEY, String(bestScore));
+          }
+          sprouts.splice(i, 1);
+          updateHud();
+          continue;
+        }
+
+        if (s.y > GROUND_Y) {
+          missed += 1;
+          sprouts.splice(i, 1);
+          updateHud();
+          if (missed >= MAX_MISSED) {
+            endGame();
+            return;
+          }
+        }
+      }
+
+      drawBackground();
+      sprouts.forEach(drawSprout);
+      drawPlayer();
+
+      rafId = requestAnimationFrame(step);
+    }
+
+    function startGame() {
+      score = 0;
+      missed = 0;
+      sprouts = [];
+      spawnTimer = 0;
+      player.x = W / 2 - player.w / 2;
+      running = true;
+
+      startOverlay.classList.add("hidden");
+      gameoverOverlay.classList.add("hidden");
+      updateHud();
+
+      lastTime = performance.now();
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(step);
+    }
+
+    function endGame() {
+      running = false;
+      cancelAnimationFrame(rafId);
+      const isNewBest = score >= bestScore && score > 0;
+      gameoverTitle.textContent = isNewBest ? "New Best Score!" : "Round Over";
+      gameoverSummary.textContent = `You caught ${score} ${score === 1 ? "sprout" : "sprouts"}. Best score: ${bestScore}.`;
+      gameoverOverlay.classList.remove("hidden");
+    }
+
+    startBtn.addEventListener("click", startGame);
+    restartBtn.addEventListener("click", startGame);
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = true;
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = true;
+      if ((e.key === " " || e.key === "Enter") && !running) {
+        e.preventDefault();
+        startGame();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = false;
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = false;
+    });
+
+    function movePlayerToClientX(clientX) {
+      const rect = canvas.getBoundingClientRect();
+      const targetX = (clientX - rect.left) * (W / rect.width) - player.w / 2;
+      player.x = Math.max(6, Math.min(W - player.w - 6, targetX));
+    }
+
+    let dragging = false;
+    canvas.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      if (running) movePlayerToClientX(e.clientX);
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (dragging && running) movePlayerToClientX(e.clientX);
+    });
+    window.addEventListener("pointerup", () => { dragging = false; });
+
+    touchLeft.addEventListener("pointerdown", (e) => { e.preventDefault(); keys.left = true; });
+    touchLeft.addEventListener("pointerup", () => { keys.left = false; });
+    touchLeft.addEventListener("pointerleave", () => { keys.left = false; });
+    touchRight.addEventListener("pointerdown", (e) => { e.preventDefault(); keys.right = true; });
+    touchRight.addEventListener("pointerup", () => { keys.right = false; });
+    touchRight.addEventListener("pointerleave", () => { keys.right = false; });
+
+    updateHud();
+    drawBackground();
+    drawPlayer();
+  </script>
 </body>
 </html>
