@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Sprout Catcher V3 Deluxe — Gretha Smart</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #f3f1ea;
+      --card: #ffffff;
+      --ink: #1b2622;
+      --muted: #5a6963;
+      --sage: #2f6f5e;
+      --sage-dark: #235447;
+      --sage-soft: #e6f2ed;
+      --sage-border: #b3cfc5;
+      --terracotta: #c85c3c;
+      --gold: #d9a036;
+      --water: #4f86a8;
+      --border: #dcd8cd;
+      --soil: #5c4033;
+      --sky: #faf9f5;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 56px;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: clamp(1.85rem, 5vw, 2.4rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .subtitle {
+      margin: 0 auto;
+      font-size: 0.92rem;
+      color: var(--muted);
+      max-width: 500px;
+    }
+
+    /* HUD Bar */
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .hud {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .hud-box {
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .hud-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .hud-value {
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .hud-value.sage {
+      color: var(--sage);
+    }
+
+    /* Game Stage */
+    .stage-card {
+      position: relative;
+      background: var(--card);
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 6px 6px 0 var(--sage);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      background-color: var(--sky);
+      touch-action: none;
+    }
+
+    /* Overlay Screens */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background-color: rgba(243, 241, 234, 0.94);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      z-index: 10;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .overlay h2 {
+      margin: 0 0 8px;
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .overlay p {
+      margin: 0 0 18px;
+      font-size: 0.94rem;
+      color: var(--muted);
+      max-width: 440px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      max-width: 500px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink);
+      display: inline-block;
+    }
+
+    .swatch.water { background-color: var(--water); }
+    .swatch.sun { background-color: #e6b44c; }
+    .swatch.bloom { background-color: var(--gold); }
+    .swatch.rock { background-color: #525957; border-radius: 3px; }
+    .swatch.bug { background-color: var(--terracotta); }
+
+    .btn {
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 0.96rem;
+      font-weight: 600;
+      padding: 11px 26px;
+      border-radius: 12px;
+      border: 2px solid var(--ink);
+      background-color: var(--sage);
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--sage-dark);
+      transition: transform 0.08s ease;
+    }
+
+    .btn:hover {
+      background-color: var(--sage-dark);
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+    }
+
+    .btn-secondary {
+      background-color: #ffffff;
+      color: var(--ink);
+      box-shadow: none;
+      padding: 7px 14px;
+      font-size: 0.84rem;
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--sage-soft);
+    }
+
+    .controls-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .touch-controls {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (hover: none) and (pointer: coarse), (max-width: 640px) {
+      .touch-controls {
+        display: grid;
+      }
+    }
+
+    .touch-btn {
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 14px;
+      border-radius: 12px;
+      border: 2px solid var(--ink);
+      background-color: #ffffff;
+      color: var(--ink);
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .touch-btn:active {
+      background-color: var(--sage-soft);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>Sprout Catcher V3 Deluxe</h1>
+      <p class="subtitle">Catch water from the cloud and sunlight from the sun to grow your sprout. Dodge falling rocks and weaving garden bugs.</p>
+    </header>
+
+    <div class="hud" aria-label="Game stats">
+      <div class="hud-box">
+        <div class="hud-label">Growth</div>
+        <div class="hud-value" id="hud-score">0</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-label">Best</div>
+        <div class="hud-value sage" id="hud-best">0</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-label">Level</div>
+        <div class="hud-value" id="hud-level">1</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-label">Lives</div>
+        <div class="hud-value" id="hud-lives">3</div>
+      </div>
+    </div>
+
+    <div class="stage-card">
+      <canvas id="game-canvas" width="640" height="440" aria-label="Sprout Catcher V3 Deluxe game board"></canvas>
+
+      <!-- Start Overlay -->
+      <div class="overlay" id="start-overlay">
+        <h2>Sprout Catcher V3 Deluxe</h2>
+        <p>Catch water drops and sunbeams to grow your plant taller through every level. Dodge rocks and garden bugs to protect your lives.</p>
+        <div class="legend">
+          <span class="legend-item"><span class="swatch water"></span>Water (+10)</span>
+          <span class="legend-item"><span class="swatch sun"></span>Sunbeam (+15)</span>
+          <span class="legend-item"><span class="swatch bloom"></span>Golden Seed (+25)</span>
+          <span class="legend-item"><span class="swatch rock"></span>Rock (-1 Life)</span>
+          <span class="legend-item"><span class="swatch bug"></span>Bug (-1 Life)</span>
+        </div>
+        <button type="button" class="btn" id="start-btn">Start Growing</button>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div class="overlay hidden" id="pause-overlay">
+        <h2>Paused</h2>
+        <p>Your garden is waiting whenever you are ready.</p>
+        <button type="button" class="btn" id="resume-btn">Resume Game</button>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div class="overlay hidden" id="gameover-overlay">
+        <h2 id="gameover-title">Round Over</h2>
+        <p id="gameover-summary">Your sprout reached Level 1 with 0 growth.</p>
+        <button type="button" class="btn" id="restart-btn">Play Again</button>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <span>Keyboard: <strong>&larr; / &rarr;</strong> or <strong>A / D</strong> move &bull; <strong>P</strong> pause &bull; <strong>Drag</strong> on canvas</span>
+      <button type="button" class="btn btn-secondary" id="pause-btn">Pause</button>
+    </div>
+
+    <div class="touch-controls" aria-label="Touch movement controls">
+      <button type="button" class="touch-btn" id="touch-left">&larr; Left</button>
+      <button type="button" class="touch-btn" id="touch-right">Right &rarr;</button>
+    </div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "sprout_catcher_v3_deluxe";
+
+    const canvas = document.getElementById("game-canvas");
+    const ctx = canvas.getContext("2d");
+
+    const hudScore = document.getElementById("hud-score");
+    const hudBest = document.getElementById("hud-best");
+    const hudLevel = document.getElementById("hud-level");
+    const hudLives = document.getElementById("hud-lives");
+
+    const startOverlay = document.getElementById("start-overlay");
+    const pauseOverlay = document.getElementById("pause-overlay");
+    const gameoverOverlay = document.getElementById("gameover-overlay");
+    const gameoverTitle = document.getElementById("gameover-title");
+    const gameoverSummary = document.getElementById("gameover-summary");
+
+    const startBtn = document.getElementById("start-btn");
+    const resumeBtn = document.getElementById("resume-btn");
+    const restartBtn = document.getElementById("restart-btn");
+    const pauseBtn = document.getElementById("pause-btn");
+    const touchLeft = document.getElementById("touch-left");
+    const touchRight = document.getElementById("touch-right");
+
+    const W = canvas.width;
+    const H = canvas.height;
+    const GROUND_Y = H - 36;
+
+    function loadSaved() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { bestScore: 0, bestLevel: 1 };
+        const parsed = JSON.parse(raw);
+        return {
+          bestScore: typeof parsed.bestScore === "number" ? parsed.bestScore : 0,
+          bestLevel: typeof parsed.bestLevel === "number" ? parsed.bestLevel : 1
+        };
+      } catch (e) {
+        return { bestScore: 0, bestLevel: 1 };
+      }
+    }
+
+    function saveProgress(bestScore, bestLevel) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ bestScore, bestLevel }));
+    }
+
+    let saved = loadSaved();
+    let bestScore = saved.bestScore;
+    let bestLevel = saved.bestLevel;
+    let score = 0;
+    let level = 1;
+    let lives = 3;
+    let state = "start"; // start | playing | paused | gameover
+
+    let items = [];
+    let popups = [];
+    let spawnTimer = 0;
+    let lastTime = 0;
+    let rafId = null;
+
+    const cloud = { x: W * 0.55, y: 66, dir: 1, baseSpeed: 74 };
+
+    const player = {
+      w: 88,
+      h: 32,
+      x: W / 2 - 44,
+      y: GROUND_Y - 24,
+      speed: 430
+    };
+
+    const keys = { left: false, right: false };
+
+    function updateHud() {
+      hudScore.textContent = score;
+      hudBest.textContent = bestScore;
+      hudLevel.textContent = level;
+      hudLives.textContent = lives;
+    }
+
+    function addPopup(x, y, text, color) {
+      popups.push({ x, y, text, color, life: 0.72 });
+    }
+
+    function spawnItem() {
+      const roll = Math.random();
+      const baseSpeed = 135 + (level - 1) * 26;
+      let type = "water";
+      let x = 40 + Math.random() * (W - 80);
+      let y = -20;
+
+      if (roll < 0.34) {
+        type = "water";
+        x = Math.max(40, Math.min(W - 40, cloud.x + (Math.random() - 0.5) * 44));
+        y = cloud.y + 24;
+      } else if (roll < 0.54) {
+        type = "sun";
+        x = 55 + Math.random() * 140;
+        y = 74;
+      } else if (roll < 0.63) {
+        type = "bloom";
+        x = 40 + Math.random() * (W - 80);
+        y = -20;
+      } else if (roll < 0.81) {
+        type = "rock";
+        x = 36 + Math.random() * (W - 72);
+        y = -20;
+      } else {
+        type = "bug";
+        x = 40 + Math.random() * (W - 80);
+        y = -20;
+      }
+
+      items.push({
+        type,
+        x,
+        y,
+        r: type === "rock" ? 15 : 12,
+        speed: baseSpeed + Math.random() * 48,
+        driftPhase: Math.random() * Math.PI * 2,
+        baseX: x
+      });
+    }
+
+    function drawSun() {
+      const sx = 96;
+      const sy = 64;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.fillStyle = "#e6b44c";
+      ctx.strokeStyle = "#1b2622";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 26, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * 32, Math.sin(a) * 32);
+        ctx.lineTo(Math.cos(a) * 40, Math.sin(a) * 40);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawCloud() {
+      ctx.save();
+      ctx.translate(cloud.x, cloud.y);
+      ctx.fillStyle = "#e3ecee";
+      ctx.strokeStyle = "#1b2622";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(-22, 4, 18, 0, Math.PI * 2);
+      ctx.arc(0, -6, 22, 0, Math.PI * 2);
+      ctx.arc(24, 4, 18, 0, Math.PI * 2);
+      ctx.rect(-22, 4, 46, 18);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawBackground() {
+      ctx.fillStyle = "#faf9f5";
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = "#e9eee9";
+      ctx.beginPath();
+      ctx.arc(170, GROUND_Y + 40, 175, Math.PI, 0);
+      ctx.arc(500, GROUND_Y + 55, 200, Math.PI, 0);
+      ctx.fill();
+
+      drawSun();
+      drawCloud();
+
+      ctx.fillStyle = "#5c4033";
+      ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+
+      ctx.fillStyle = "#2f6f5e";
+      ctx.fillRect(0, GROUND_Y, W, 6);
+    }
+
+    function drawPlayerAndSprout() {
+      const { x, y, w, h } = player;
+      const cx = x + w / 2;
+
+      // Growing plant height scales with score
+      const stemH = Math.min(82, 14 + score * 0.22);
+      const topY = y - 6 - stemH;
+
+      // Stem
+      ctx.strokeStyle = "#235447";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(cx, y - 6);
+      ctx.lineTo(cx, topY);
+      ctx.stroke();
+
+      // Leaves
+      const leafCount = Math.min(5, 1 + Math.floor(score / 60));
+      for (let i = 0; i < leafCount; i++) {
+        const ly = topY + i * 14;
+        if (ly >= y - 10) break;
+        const size = 9 + Math.min(6, score * 0.02);
+        ctx.fillStyle = "#2f6f5e";
+        ctx.strokeStyle = "#1b2622";
+        ctx.lineWidth = 1.8;
+
+        ctx.beginPath();
+        ctx.ellipse(cx - size + 1, ly, size, size * 0.55, -0.45, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(cx + size - 1, ly, size, size * 0.55, 0.45, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Bloom appears at score >= 100 (Level 2+)
+      if (score >= 100) {
+        ctx.fillStyle = "#d9a036";
+        ctx.strokeStyle = "#1b2622";
+        ctx.lineWidth = 1.5;
+        for (let i = 0; i < 5; i++) {
+          const a = (i * Math.PI * 2) / 5;
+          ctx.beginPath();
+          ctx.arc(cx + Math.cos(a) * 6, topY - 4 + Math.sin(a) * 6, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(cx, topY - 4, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Planter pot
+      ctx.fillStyle = "#b66e3a";
+      ctx.strokeStyle = "#1b2622";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + w, y);
+      ctx.lineTo(x + w - 10, y + h);
+      ctx.lineTo(x + 10, y + h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#c9834e";
+      ctx.fillRect(x - 4, y - 6, w + 8, 9);
+      ctx.strokeRect(x - 4, y - 6, w + 8, 9);
+    }
+
+    function drawItem(item) {
+      ctx.save();
+      ctx.translate(item.x, item.y);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#1b2622";
+
+      if (item.type === "water") {
+        ctx.fillStyle = "#4f86a8";
+        ctx.beginPath();
+        ctx.moveTo(0, -11);
+        ctx.quadraticCurveTo(10, 2, 0, 10);
+        ctx.quadraticCurveTo(-10, 2, 0, -11);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (item.type === "sun") {
+        ctx.fillStyle = "#e6b44c";
+        ctx.beginPath();
+        ctx.arc(0, 0, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (item.type === "bloom") {
+        ctx.fillStyle = "#d9a036";
+        for (let i = 0; i < 5; i++) {
+          const angle = (i * Math.PI * 2) / 5;
+          ctx.beginPath();
+          ctx.arc(Math.cos(angle) * 6.5, Math.sin(angle) * 6.5, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(0, 0, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (item.type === "rock") {
+        ctx.fillStyle = "#525957";
+        ctx.beginPath();
+        ctx.moveTo(-12, -4);
+        ctx.lineTo(-4, -13);
+        ctx.lineTo(10, -10);
+        ctx.lineTo(15, 2);
+        ctx.lineTo(6, 12);
+        ctx.lineTo(-10, 10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (item.type === "bug") {
+        ctx.strokeStyle = "#1b2622";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-14, -4); ctx.lineTo(14, -4);
+        ctx.moveTo(-15, 2); ctx.lineTo(15, 2);
+        ctx.moveTo(-13, 8); ctx.lineTo(13, 8);
+        ctx.stroke();
+        ctx.fillStyle = "#c85c3c";
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 10, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#1b2622";
+        ctx.beginPath();
+        ctx.arc(0, -10, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function drawPopups() {
+      ctx.font = "700 15px Poppins, sans-serif";
+      ctx.textAlign = "center";
+      popups.forEach((p) => {
+        ctx.globalAlpha = Math.max(0, p.life / 0.72);
+        ctx.fillStyle = p.color;
+        ctx.fillText(p.text, p.x, p.y);
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    function step(timestamp) {
+      if (state !== "playing") return;
+      const dt = Math.min(0.05, (timestamp - lastTime) / 1000 || 0.016);
+      lastTime = timestamp;
+
+      // Move cloud faster at higher levels
+      const cloudSpeed = cloud.baseSpeed + (level - 1) * 18;
+      cloud.x += cloud.dir * cloudSpeed * dt;
+      if (cloud.x > W - 80) cloud.dir = -1;
+      if (cloud.x < 190) cloud.dir = 1;
+
+      if (keys.left) player.x -= player.speed * dt;
+      if (keys.right) player.x += player.speed * dt;
+      player.x = Math.max(6, Math.min(W - player.w - 6, player.x));
+
+      const spawnInterval = Math.max(0.42, 1.0 - (level - 1) * 0.1);
+      spawnTimer += dt;
+      if (spawnTimer >= spawnInterval) {
+        spawnTimer = 0;
+        spawnItem();
+      }
+
+      for (let i = items.length - 1; i >= 0; i--) {
+        const item = items[i];
+        item.y += item.speed * dt;
+
+        if (item.type === "bug") {
+          item.driftPhase += dt * 4;
+          item.x = item.baseX + Math.sin(item.driftPhase) * 26;
+          item.x = Math.max(20, Math.min(W - 20, item.x));
+        }
+
+        const hitX = item.x + item.r > player.x && item.x - item.r < player.x + player.w;
+        const hitY = item.y + item.r >= player.y - 6 && item.y - item.r <= player.y + player.h;
+
+        if (hitX && hitY) {
+          if (item.type === "water") {
+            score += 10;
+            addPopup(item.x, item.y - 10, "+10", "#4f86a8");
+          } else if (item.type === "sun") {
+            score += 15;
+            addPopup(item.x, item.y - 10, "+15", "#b8821c");
+          } else if (item.type === "bloom") {
+            score += 25;
+            addPopup(item.x, item.y - 10, "+25", "#d9a036");
+          } else if (item.type === "rock" || item.type === "bug") {
+            lives -= 1;
+            addPopup(item.x, item.y - 10, "-1 Life", "#c85c3c");
+          }
+
+          const newLevel = Math.floor(score / 100) + 1;
+          if (newLevel > level) {
+            level = newLevel;
+            addPopup(W / 2, H / 2 - 40, `Level ${level}!`, "#2f6f5e");
+          }
+
+          if (score > bestScore || level > bestLevel) {
+            bestScore = Math.max(bestScore, score);
+            bestLevel = Math.max(bestLevel, level);
+            saveProgress(bestScore, bestLevel);
+          }
+
+          items.splice(i, 1);
+          updateHud();
+
+          if (lives <= 0) {
+            endGame();
+            return;
+          }
+          continue;
+        }
+
+        if (item.y > H + 30) {
+          items.splice(i, 1);
+        }
+      }
+
+      for (let i = popups.length - 1; i >= 0; i--) {
+        popups[i].y -= 36 * dt;
+        popups[i].life -= dt;
+        if (popups[i].life <= 0) popups.splice(i, 1);
+      }
+
+      drawBackground();
+      items.forEach(drawItem);
+      drawPlayerAndSprout();
+      drawPopups();
+
+      rafId = requestAnimationFrame(step);
+    }
+
+    function startGame() {
+      score = 0;
+      level = 1;
+      lives = 3;
+      items = [];
+      popups = [];
+      spawnTimer = 0;
+      player.x = W / 2 - player.w / 2;
+      cloud.x = W * 0.55;
+      state = "playing";
+
+      startOverlay.classList.add("hidden");
+      pauseOverlay.classList.add("hidden");
+      gameoverOverlay.classList.add("hidden");
+      pauseBtn.textContent = "Pause";
+
+      updateHud();
+      lastTime = performance.now();
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(step);
+    }
+
+    function togglePause() {
+      if (state === "playing") {
+        state = "paused";
+        pauseOverlay.classList.remove("hidden");
+        pauseBtn.textContent = "Resume";
+        cancelAnimationFrame(rafId);
+      } else if (state === "paused") {
+        state = "playing";
+        pauseOverlay.classList.add("hidden");
+        pauseBtn.textContent = "Pause";
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(step);
+      }
+    }
+
+    function endGame() {
+      state = "gameover";
+      cancelAnimationFrame(rafId);
+      const beatBest = score >= bestScore && score > 0;
+      gameoverTitle.textContent = beatBest ? "New Best Growth!" : "Round Over";
+      gameoverSummary.textContent = `Your sprout reached Level ${level} with ${score} growth. Best: ${bestScore} (Lv ${bestLevel}).`;
+      gameoverOverlay.classList.remove("hidden");
+    }
+
+    startBtn.addEventListener("click", startGame);
+    restartBtn.addEventListener("click", startGame);
+    resumeBtn.addEventListener("click", togglePause);
+    pauseBtn.addEventListener("click", togglePause);
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+        keys.left = true;
+      } else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+        keys.right = true;
+      } else if (e.key === "p" || e.key === "P") {
+        if (state === "playing" || state === "paused") togglePause();
+      } else if ((e.key === " " || e.key === "Enter") && (state === "start" || state === "gameover")) {
+        e.preventDefault();
+        startGame();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+        keys.left = false;
+      } else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+        keys.right = false;
+      }
+    });
+
+    function movePlayerToClientX(clientX) {
+      const rect = canvas.getBoundingClientRect();
+      const targetX = (clientX - rect.left) * (W / rect.width) - player.w / 2;
+      player.x = Math.max(6, Math.min(W - player.w - 6, targetX));
+    }
+
+    let dragging = false;
+    canvas.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      if (state === "playing") movePlayerToClientX(e.clientX);
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (dragging && state === "playing") movePlayerToClientX(e.clientX);
+    });
+    window.addEventListener("pointerup", () => {
+      dragging = false;
+    });
+
+    touchLeft.addEventListener("pointerdown", (e) => { e.preventDefault(); keys.left = true; });
+    touchLeft.addEventListener("pointerup", () => { keys.left = false; });
+    touchLeft.addEventListener("pointerleave", () => { keys.left = false; });
+    touchRight.addEventListener("pointerdown", (e) => { e.preventDefault(); keys.right = true; });
+    touchRight.addEventListener("pointerup", () => { keys.right = false; });
+    touchRight.addEventListener("pointerleave", () => { keys.right = false; });
+
+    updateHud();
+    drawBackground();
+    drawPlayerAndSprout();
+  </script>
+</body>
+</html>
