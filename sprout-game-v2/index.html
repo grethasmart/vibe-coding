@@ -142,7 +142,7 @@
       margin: 0 0 18px;
       font-size: 0.94rem;
       color: var(--muted);
-      max-width: 380px;
+      max-width: 400px;
     }
 
     .btn {
@@ -208,12 +208,12 @@
   <main class="container">
     <header class="header">
       <h1>Sprout Catcher V2</h1>
-      <p class="subtitle">Catch falling sprouts before they miss the planter. Your best score saves automatically in this browser.</p>
+      <p class="subtitle">Move the planter to catch water drops from the cloud and sunlight from the sun to grow your sprout taller.</p>
     </header>
 
     <div class="hud" aria-label="Game stats">
       <div class="hud-box">
-        <div class="hud-label">Score</div>
+        <div class="hud-label">Growth</div>
         <div class="hud-value" id="hud-score">0</div>
       </div>
       <div class="hud-box">
@@ -231,20 +231,20 @@
 
       <div class="overlay" id="start-overlay">
         <h2>Sprout Catcher V2</h2>
-        <p>Move the planter left and right to catch fresh sprouts. Missing three ends the round.</p>
-        <button type="button" class="btn" id="start-btn">Start Game</button>
+        <p>Catch water drops and sunbeams to help your sprout grow. Missing three drops ends the round.</p>
+        <button type="button" class="btn" id="start-btn">Start Growing</button>
       </div>
 
       <div class="overlay hidden" id="gameover-overlay">
         <h2 id="gameover-title">Round Over</h2>
-        <p id="gameover-summary">You caught 0 sprouts.</p>
+        <p id="gameover-summary">Your sprout reached growth 0.</p>
         <button type="button" class="btn" id="restart-btn">Play Again</button>
       </div>
     </div>
 
     <div class="controls-bar">
       <span>Keyboard: <strong>&larr; / &rarr;</strong> or <strong>A / D</strong> to move &bull; <strong>Drag</strong> on canvas</span>
-      <span>Best score persists with <code>localStorage</code></span>
+      <span>Best growth saves with <code>localStorage</code></span>
     </div>
 
     <div class="touch-controls" aria-label="Touch controls">
@@ -283,17 +283,19 @@
     const MAX_MISSED = 3;
     let running = false;
 
-    let sprouts = [];
+    let drops = [];
     let spawnTimer = 0;
     let lastTime = 0;
     let rafId = null;
 
+    const cloud = { x: W * 0.5, y: 66, dir: 1, speed: 68 };
+
     const player = {
-      w: 84,
+      w: 88,
       h: 32,
-      x: W / 2 - 42,
+      x: W / 2 - 44,
       y: GROUND_Y - 24,
-      speed: 400
+      speed: 410
     };
 
     const keys = { left: false, right: false };
@@ -304,14 +306,59 @@
       hudMissed.textContent = `${missed} / ${MAX_MISSED}`;
     }
 
-    function spawnSprout() {
-      const speed = 135 + Math.min(200, score * 6);
-      sprouts.push({
-        x: 28 + Math.random() * (W - 56),
-        y: -20,
-        r: 13,
-        speed: speed + Math.random() * 40
+    function spawnDrop() {
+      const isSun = Math.random() < 0.35;
+      const speed = 135 + Math.min(190, score * 4);
+      const x = isSun
+        ? 50 + Math.random() * 140
+        : Math.max(40, Math.min(W - 40, cloud.x + (Math.random() - 0.5) * 44));
+
+      drops.push({
+        type: isSun ? "sun" : "water",
+        x,
+        y: isSun ? 74 : cloud.y + 24,
+        r: isSun ? 11 : 10,
+        speed: speed + Math.random() * 35
       });
+    }
+
+    function drawSun() {
+      const sx = 96;
+      const sy = 64;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.fillStyle = "#e6b44c";
+      ctx.strokeStyle = "#1b2622";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 26, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * 32, Math.sin(a) * 32);
+        ctx.lineTo(Math.cos(a) * 40, Math.sin(a) * 40);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawCloud() {
+      ctx.save();
+      ctx.translate(cloud.x, cloud.y);
+      ctx.fillStyle = "#e3ecee";
+      ctx.strokeStyle = "#1b2622";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(-22, 4, 18, 0, Math.PI * 2);
+      ctx.arc(0, -6, 22, 0, Math.PI * 2);
+      ctx.arc(24, 4, 18, 0, Math.PI * 2);
+      ctx.rect(-22, 4, 46, 18);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
     }
 
     function drawBackground() {
@@ -324,6 +371,9 @@
       ctx.arc(500, GROUND_Y + 55, 200, Math.PI, 0);
       ctx.fill();
 
+      drawSun();
+      drawCloud();
+
       ctx.fillStyle = "#5c4033";
       ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
 
@@ -331,8 +381,62 @@
       ctx.fillRect(0, GROUND_Y, W, 6);
     }
 
-    function drawPlayer() {
+    function drawPlayerAndSprout() {
       const { x, y, w, h } = player;
+      const cx = x + w / 2;
+
+      // Growing sprout height based on score
+      const stemH = Math.min(72, 12 + score * 2.2);
+      const topY = y - 6 - stemH;
+
+      // Stem
+      ctx.strokeStyle = "#235447";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(cx, y - 6);
+      ctx.lineTo(cx, topY);
+      ctx.stroke();
+
+      // Leaves
+      const leafCount = Math.min(4, 1 + Math.floor(score / 6));
+      for (let i = 0; i < leafCount; i++) {
+        const ly = topY + i * 14;
+        if (ly >= y - 10) break;
+        const size = 9 + Math.min(6, score * 0.2);
+        ctx.fillStyle = "#2f6f5e";
+        ctx.strokeStyle = "#1b2622";
+        ctx.lineWidth = 1.8;
+
+        ctx.beginPath();
+        ctx.ellipse(cx - size + 1, ly, size, size * 0.55, -0.45, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(cx + size - 1, ly, size, size * 0.55, 0.45, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Bloom appears at score >= 15
+      if (score >= 15) {
+        ctx.fillStyle = "#d9a036";
+        ctx.strokeStyle = "#1b2622";
+        ctx.lineWidth = 1.5;
+        for (let i = 0; i < 5; i++) {
+          const a = (i * Math.PI * 2) / 5;
+          ctx.beginPath();
+          ctx.arc(cx + Math.cos(a) * 6, topY - 4 + Math.sin(a) * 6, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(cx, topY - 4, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Planter pot
       ctx.fillStyle = "#b66e3a";
       ctx.strokeStyle = "#1b2622";
       ctx.lineWidth = 2.5;
@@ -350,28 +454,28 @@
       ctx.strokeRect(x - 4, y - 6, w + 8, 9);
     }
 
-    function drawSprout(s) {
+    function drawDrop(d) {
       ctx.save();
-      ctx.translate(s.x, s.y);
-      ctx.beginPath();
-      ctx.moveTo(0, 10);
-      ctx.lineTo(0, -4);
-      ctx.strokeStyle = "#235447";
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
-      ctx.fillStyle = "#2f6f5e";
-      ctx.strokeStyle = "#1b2622";
+      ctx.translate(d.x, d.y);
       ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.ellipse(-7, -5, 8, 5, -0.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      ctx.strokeStyle = "#1b2622";
 
-      ctx.beginPath();
-      ctx.ellipse(7, -5, 8, 5, 0.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      if (d.type === "water") {
+        ctx.fillStyle = "#4f86a8";
+        ctx.beginPath();
+        ctx.moveTo(0, -11);
+        ctx.quadraticCurveTo(10, 2, 0, 10);
+        ctx.quadraticCurveTo(-10, 2, 0, -11);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = "#e6b44c";
+        ctx.beginPath();
+        ctx.arc(0, 0, d.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
       ctx.restore();
     }
 
@@ -379,6 +483,11 @@
       if (!running) return;
       const dt = Math.min(0.05, (timestamp - lastTime) / 1000 || 0.016);
       lastTime = timestamp;
+
+      // Move cloud back and forth across the sky
+      cloud.x += cloud.dir * cloud.speed * dt;
+      if (cloud.x > W - 80) cloud.dir = -1;
+      if (cloud.x < 190) cloud.dir = 1;
 
       if (keys.left) player.x -= player.speed * dt;
       if (keys.right) player.x += player.speed * dt;
@@ -388,30 +497,30 @@
       spawnTimer += dt;
       if (spawnTimer >= spawnInterval) {
         spawnTimer = 0;
-        spawnSprout();
+        spawnDrop();
       }
 
-      for (let i = sprouts.length - 1; i >= 0; i--) {
-        const s = sprouts[i];
-        s.y += s.speed * dt;
+      for (let i = drops.length - 1; i >= 0; i--) {
+        const d = drops[i];
+        d.y += d.speed * dt;
 
-        const hitX = s.x + s.r > player.x && s.x - s.r < player.x + player.w;
-        const hitY = s.y + s.r >= player.y - 4 && s.y - s.r <= player.y + player.h;
+        const hitX = d.x + d.r > player.x && d.x - d.r < player.x + player.w;
+        const hitY = d.y + d.r >= player.y - 6 && d.y - d.r <= player.y + player.h;
 
         if (hitX && hitY) {
-          score += 1;
+          score += d.type === "sun" ? 2 : 1;
           if (score > bestScore) {
             bestScore = score;
             localStorage.setItem(STORAGE_KEY, String(bestScore));
           }
-          sprouts.splice(i, 1);
+          drops.splice(i, 1);
           updateHud();
           continue;
         }
 
-        if (s.y > GROUND_Y) {
+        if (d.y > GROUND_Y) {
           missed += 1;
-          sprouts.splice(i, 1);
+          drops.splice(i, 1);
           updateHud();
           if (missed >= MAX_MISSED) {
             endGame();
@@ -421,8 +530,8 @@
       }
 
       drawBackground();
-      sprouts.forEach(drawSprout);
-      drawPlayer();
+      drops.forEach(drawDrop);
+      drawPlayerAndSprout();
 
       rafId = requestAnimationFrame(step);
     }
@@ -430,9 +539,10 @@
     function startGame() {
       score = 0;
       missed = 0;
-      sprouts = [];
+      drops = [];
       spawnTimer = 0;
       player.x = W / 2 - player.w / 2;
+      cloud.x = W * 0.5;
       running = true;
 
       startOverlay.classList.add("hidden");
@@ -448,8 +558,8 @@
       running = false;
       cancelAnimationFrame(rafId);
       const isNewBest = score >= bestScore && score > 0;
-      gameoverTitle.textContent = isNewBest ? "New Best Score!" : "Round Over";
-      gameoverSummary.textContent = `You caught ${score} ${score === 1 ? "sprout" : "sprouts"}. Best score: ${bestScore}.`;
+      gameoverTitle.textContent = isNewBest ? "New Best Growth!" : "Round Over";
+      gameoverSummary.textContent = `Your sprout reached growth ${score}. Best: ${bestScore}.`;
       gameoverOverlay.classList.remove("hidden");
     }
 
@@ -495,7 +605,7 @@
 
     updateHud();
     drawBackground();
-    drawPlayer();
+    drawPlayerAndSprout();
   </script>
 </body>
 </html>
