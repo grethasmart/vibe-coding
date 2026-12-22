@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Daily Med Tracker — Gretha Smart</title>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2f6f5e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Med Tracker">
+  <link rel="apple-touch-icon" href="icon-192.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #f3f1ea;
+      --card: #ffffff;
+      --ink: #1b2622;
+      --muted: #5a6963;
+      --sage: #2f6f5e;
+      --sage-dark: #235447;
+      --sage-soft: #e6f2ed;
+      --terracotta: #b65336;
+      --terracotta-soft: #faeae5;
+      --border: #dcd8cd;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 64px;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .header {
+      margin-bottom: 18px;
+    }
+
+    .date-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--sage);
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* Reminder Banner */
+    .banner {
+      background: var(--terracotta-soft);
+      border: 2px solid var(--terracotta);
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .banner.visible {
+      display: block;
+    }
+
+    .banner.all-done {
+      background: var(--sage-soft);
+      border-color: var(--sage);
+      color: var(--sage-dark);
+    }
+
+    /* Progress Bar Card */
+    .summary-card {
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 4px 4px 0 var(--sage);
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #e9e5dc;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1.5px solid var(--ink);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--sage);
+      transition: width 0.2s ease;
+    }
+
+    /* Dose List */
+    .dose-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .dose-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      padding: 16px;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.12s ease;
+    }
+
+    .dose-card:hover {
+      background-color: #faf9f5;
+    }
+
+    .dose-card.taken {
+      background-color: var(--sage-soft);
+      border-color: var(--sage);
+    }
+
+    .check-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2.5px solid var(--ink);
+      background-color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .dose-card.taken .check-circle {
+      background-color: var(--sage);
+      border-color: var(--sage-dark);
+    }
+
+    .dose-info {
+      flex: 1;
+    }
+
+    .dose-name {
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .dose-card.taken .dose-name {
+      text-decoration: line-through;
+      color: var(--sage-dark);
+    }
+
+    .dose-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .dose-time-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #f8f6f0;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    .dose-card.taken .dose-time-tag {
+      background: #ffffff;
+      border-color: var(--sage);
+      color: var(--sage-dark);
+    }
+
+    /* Controls & Add Form */
+    .section-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin: 0 0 10px;
+    }
+
+    .add-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .add-form .full {
+      grid-column: 1 / -1;
+    }
+
+    input[type="text"],
+    input[type="time"] {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      color: var(--ink);
+      background: #faf9f5;
+    }
+
+    input:focus {
+      outline: 2px solid var(--sage);
+      border-color: var(--sage);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .btn {
+      font-family: 'Poppins', system-ui, sans-serif;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 2px solid var(--ink);
+      background: var(--sage);
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: var(--sage-dark);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    .btn-secondary:hover {
+      background: var(--sage-soft);
+    }
+
+    /* Recent History */
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .day-pill {
+      background: #faf9f5;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .day-pill.complete {
+      background: var(--sage);
+      border-color: var(--ink);
+      color: #ffffff;
+    }
+
+    .day-pill.partial {
+      background: var(--sage-soft);
+      border-color: var(--sage);
+      color: var(--sage-dark);
+    }
+
+    .remove-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 4px;
+      margin-top: 4px;
+      text-decoration: underline;
+    }
+
+    .remove-btn:hover {
+      color: var(--terracotta);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div class="date-label" id="today-label">Today</div>
+      <h1>Daily Med Tracker</h1>
+      <p class="subtitle">Tap each dose once you take it. Everything saves automatically for today and resets tomorrow.</p>
+    </header>
+
+    <div class="banner" id="reminder-banner" role="status" aria-live="polite"></div>
+
+    <section class="summary-card" aria-label="Daily progress">
+      <div class="summary-row">
+        <span id="progress-text">0 of 3 doses taken</span>
+        <span id="status-note">In progress</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </section>
+
+    <section class="dose-list" id="dose-list" aria-label="Today's medications"></section>
+
+    <section class="section-card">
+      <h2 class="section-title">Last 7 Days</h2>
+      <div class="history-grid" id="history-grid"></div>
+    </section>
+
+    <section class="section-card">
+      <h2 class="section-title">Add Another Reminder</h2>
+      <form class="add-form" id="add-form">
+        <input class="full" type="text" id="med-name" placeholder="Medication or supplement name" required>
+        <input type="text" id="med-amount" placeholder="Dose (e.g., 1 pill)" required>
+        <input type="time" id="med-time" value="08:30" required>
+        <div class="full btn-row">
+          <button type="submit" class="btn">Add Dose</button>
+          <button type="button" class="btn btn-secondary" id="reset-today-btn">Reset Today</button>
+          <button type="button" class="btn btn-secondary" id="notify-btn">Enable Alerts</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    // Storage keys start with folder name "med-tracker"
+    const DOSES_KEY = "med-tracker_doses_v2";
+    const LOG_KEY = "med-tracker_daily_log_v2";
+
+    const DEFAULT_DOSES = [
+      {
+        id: "default-pill-1-z",
+        name: "Pill 1 (Z)",
+        amount: "1 pill, by itself",
+        label: "Before 9:00 AM",
+        time24: "08:00"
+      },
+      {
+        id: "default-pill-2-s-am",
+        name: "Pill 2 (S)",
+        amount: "1 pill",
+        label: "Before 9:00 AM",
+        time24: "08:30"
+      },
+      {
+        id: "default-pill-s-pm",
+        name: "Pill S",
+        amount: "1 pill",
+        label: "2:00 PM",
+        time24: "14:00"
+      }
+    ];
+
+    function getTodayKey() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatDisplayDate(dateObj) {
+      return dateObj.toLocaleDateString(undefined, {
+        weekday: "long",
+        month: "short",
+        day: "numeric"
+      });
+    }
+
+    function formatTimeLabel(time24) {
+      const [hStr, mStr] = time24.split(":");
+      let h = parseInt(hStr, 10);
+      const ampm = h >= 12 ? "PM" : "AM";
+      h = h % 12 || 12;
+      return `${h}:${mStr} ${ampm}`;
+    }
+
+    function loadDoses() {
+      try {
+        const raw = localStorage.getItem(DOSES_KEY);
+        if (!raw) return DEFAULT_DOSES.slice();
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEFAULT_DOSES.slice();
+      } catch (e) {
+        return DEFAULT_DOSES.slice();
+      }
+    }
+
+    function saveDoses(doses) {
+      localStorage.setItem(DOSES_KEY, JSON.stringify(doses));
+    }
+
+    function loadLog() {
+      try {
+        const raw = localStorage.getItem(LOG_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveLog(log) {
+      localStorage.setItem(LOG_KEY, JSON.stringify(log));
+    }
+
+    let doses = loadDoses();
+    let log = loadLog();
+
+    const todayLabel = document.getElementById("today-label");
+    const bannerEl = document.getElementById("reminder-banner");
+    const progressTextEl = document.getElementById("progress-text");
+    const statusNoteEl = document.getElementById("status-note");
+    const progressFillEl = document.getElementById("progress-fill");
+    const doseListEl = document.getElementById("dose-list");
+    const historyGridEl = document.getElementById("history-grid");
+    const addForm = document.getElementById("add-form");
+    const resetTodayBtn = document.getElementById("reset-today-btn");
+    const notifyBtn = document.getElementById("notify-btn");
+
+    function updateBanner(todayEntries) {
+      const now = new Date();
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+
+      const remaining = doses.filter((d) => !todayEntries[d.id]);
+      if (remaining.length === 0 && doses.length > 0) {
+        bannerEl.textContent = "All doses for today are checked off.";
+        bannerEl.className = "banner visible all-done";
+        return;
+      }
+
+      const due = remaining.find((d) => {
+        const [h, m] = d.time24.split(":").map(Number);
+        const targetMins = h * 60 + m;
+        return nowMins >= targetMins - 30;
+      });
+
+      if (due) {
+        bannerEl.textContent = `Reminder: ${due.name} (${due.amount}) scheduled for ${due.label}.`;
+        bannerEl.className = "banner visible";
+      } else {
+        bannerEl.className = "banner";
+      }
+    }
+
+    function renderHistory() {
+      historyGridEl.innerHTML = "";
+      const today = new Date();
+
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        const entries = log[key] || {};
+        const count = doses.filter((dose) => entries[dose.id]).length;
+
+        const pill = document.createElement("div");
+        pill.className = "day-pill";
+        if (doses.length > 0 && count === doses.length) pill.classList.add("complete");
+        else if (count > 0) pill.classList.add("partial");
+
+        const shortDay = d.toLocaleDateString(undefined, { weekday: "short" });
+        pill.innerHTML = `<div>${shortDay}</div><div>${count}/${doses.length}</div>`;
+        historyGridEl.appendChild(pill);
+      }
+    }
+
+    function render() {
+      const todayKey = getTodayKey();
+      const todayEntries = log[todayKey] || {};
+
+      todayLabel.textContent = formatDisplayDate(new Date());
+
+      const sorted = doses.slice().sort((a, b) => a.time24.localeCompare(b.time24));
+      let takenCount = 0;
+
+      doseListEl.innerHTML = "";
+      sorted.forEach((dose) => {
+        const takenAt = todayEntries[dose.id];
+        if (takenAt) takenCount++;
+
+        const card = document.createElement("div");
+        card.className = "dose-card" + (takenAt ? " taken" : "");
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
+        card.setAttribute("aria-pressed", takenAt ? "true" : "false");
+
+        const circle = document.createElement("div");
+        circle.className = "check-circle";
+        circle.textContent = takenAt ? "✓" : "";
+
+        const info = document.createElement("div");
+        info.className = "dose-info";
+
+        const title = document.createElement("div");
+        title.className = "dose-name";
+        title.textContent = `${dose.name} (${dose.amount})`;
+
+        const meta = document.createElement("div");
+        meta.className = "dose-meta";
+        meta.textContent = takenAt ? `Taken at ${takenAt}` : "Tap when taken";
+
+        info.appendChild(title);
+        info.appendChild(meta);
+
+        // Allow removing custom added doses (keep default doses)
+        if (!dose.id.startsWith("default-")) {
+          const rm = document.createElement("button");
+          rm.type = "button";
+          rm.className = "remove-btn";
+          rm.textContent = "Remove";
+          rm.addEventListener("click", (e) => {
+            e.stopPropagation();
+            doses = doses.filter((d) => d.id !== dose.id);
+            saveDoses(doses);
+            render();
+          });
+          info.appendChild(rm);
+        }
+
+        const tag = document.createElement("div");
+        tag.className = "dose-time-tag";
+        tag.textContent = dose.label;
+
+        card.appendChild(circle);
+        card.appendChild(info);
+        card.appendChild(tag);
+
+        const toggle = () => {
+          const key = getTodayKey();
+          if (!log[key]) log[key] = {};
+          if (log[key][dose.id]) {
+            delete log[key][dose.id];
+          } else {
+            log[key][dose.id] = new Date().toLocaleTimeString([], {
+              hour: "numeric",
+              minute: "2-digit"
+            });
+          }
+          saveLog(log);
+          render();
+        };
+
+        card.addEventListener("click", toggle);
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            toggle();
+          }
+        });
+
+        doseListEl.appendChild(card);
+      });
+
+      const total = doses.length;
+      const pct = total > 0 ? Math.round((takenCount / total) * 100) : 0;
+      progressTextEl.textContent = `${takenCount} of ${total} doses taken`;
+      statusNoteEl.textContent = pct === 100 && total > 0 ? "All set for today" : `${pct}% complete`;
+      progressFillEl.style.width = `${pct}%`;
+
+      updateBanner(todayEntries);
+      renderHistory();
+    }
+
+    addForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("med-name").value.trim();
+      const amount = document.getElementById("med-amount").value.trim();
+      const time24 = document.getElementById("med-time").value;
+      if (!name || !amount || !time24) return;
+
+      doses.push({
+        id: "custom-" + Date.now(),
+        name,
+        amount,
+        label: formatTimeLabel(time24),
+        time24
+      });
+      saveDoses(doses);
+      addForm.reset();
+      document.getElementById("med-time").value = "08:30";
+      render();
+    });
+
+    resetTodayBtn.addEventListener("click", () => {
+      const key = getTodayKey();
+      delete log[key];
+      saveLog(log);
+      render();
+    });
+
+    notifyBtn.addEventListener("click", () => {
+      if (!("Notification" in window)) {
+        notifyBtn.textContent = "Not supported";
+        return;
+      }
+      Notification.requestPermission().then((perm) => {
+        notifyBtn.textContent = perm === "granted" ? "Alerts Enabled" : "Alerts Blocked";
+      });
+    });
+
+    // Register Service Worker for installability
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    render();
+    // Re-check reminder banner every minute
+    setInterval(render, 60000);
+  </script>
+</body>
+</html>
